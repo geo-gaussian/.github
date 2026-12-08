@@ -16,7 +16,16 @@ const KATEX_CSS = path.resolve(ROOT_DIR, 'node_modules/katex/dist/katex.min.css'
 const HLJS_CSS = path.resolve(ROOT_DIR, 'node_modules/highlight.js/styles/github.min.css');
 const MERMAID_JS = path.resolve(ROOT_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
 
-const IGNORE_DIRS = new Set(['node_modules', '.git', 'bin', '.vscode', '.github', '.scripts', '.opencode', '.specify']);
+const IGNORE_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'bin',
+  '.vscode',
+  '.github',
+  '.scripts',
+  '.opencode',
+  '.specify',
+]);
 
 async function getMarkdownFiles(targetPath: string): Promise<string[]> {
   const stat = await fs.stat(targetPath);
@@ -97,9 +106,17 @@ async function buildDocs(): Promise<void> {
           },
         ],
         pdf_options: {
+          width: '210mm',
+          height: '297mm',
+          margin: {
+            top: '15mm',
+            right: '15mm',
+            bottom: '15mm',
+            left: '15mm',
+          },
           printBackground: true,
         },
-      }
+      },
     );
 
     if (pdf) {

@@ -1,3 +1,23 @@
+@page {
+  size: 210mm 297mm;
+  margin: 15mm;
+}
+
+.markdown-body {
+  font-size: 1em;
+  line-height: 1.25em;
+  color: #000;
+  max-width: none;
+  padding: 0;
+}
+
+/* Keep code blocks, Mermaid diagrams, and math intact across page turns */
+pre,
+.mermaid,
+.katex-display {
+  break-inside: avoid;
+}
+
 /* Print-safe monospaced text: black on grey, no colour cues */
 code,
 kbd,
@@ -8,7 +28,7 @@ pre code {
   background-color: #eee !important;
   border-color: #ddd !important;
   font-family: 'Cascadia Code', 'Courier New', monospace, Consolas !important;
-  font-size: 11pt !important;
+  font-size: 1em !important;
 }
 
 code {
@@ -48,7 +68,7 @@ a {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
   font-family: 'Trebuchet MS';
-  font-size: 11pt !important;
+  font-size: 14pt;
 }
 
 h1, h2, h3 {
