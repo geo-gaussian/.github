@@ -1,3 +1,4 @@
+import { Command } from 'commander';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,12 @@ import { mdToPdf } from 'md-to-pdf';
 import { markedHighlight } from 'marked-highlight';
 import markedKatex from 'marked-katex-extension';
 import hljs from 'highlight.js';
+
+const program = new Command();
+
+program.option('--list', 'list files').option('--source <dir>', 'source directory', '.').parse();
+
+const options = program.opts();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -17,14 +24,14 @@ const HLJS_CSS = path.resolve(ROOT_DIR, 'node_modules/highlight.js/styles/github
 const MERMAID_JS = path.resolve(ROOT_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
 
 const IGNORE_DIRS = new Set([
-  'node_modules',
   '.git',
-  'bin',
   '.vscode',
   '.github',
   '.scripts',
   '.opencode',
   '.specify',
+  'bin',
+  'node_modules',
 ]);
 
 async function getMarkdownFiles(targetPath: string): Promise<string[]> {
@@ -55,13 +62,15 @@ async function getMarkdownFiles(targetPath: string): Promise<string[]> {
 }
 
 async function buildDocs(): Promise<void> {
-  const arg = process.argv[2];
-  const targetPath = arg ? path.resolve(process.cwd(), arg) : ROOT_DIR;
-
+  const targetPath = options.source ? path.resolve(process.cwd(), options.source) : ROOT_DIR;
   const files = await getMarkdownFiles(targetPath);
-  console.log(`Found ${files.length} Markdown file(s)...`);
 
   for (const file of files) {
+    if (options.list) {
+      console.log(path.relative(ROOT_DIR, file));
+      continue;
+    }
+
     const relativePath = path.relative(ROOT_DIR, file);
     const targetPdf = path.join(OUTPUT_DIR, relativePath).replace(/\.md$/i, '.pdf');
 

@@ -178,6 +178,9 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
       cspell:
         specifier: 10.5.2
         version: 10.5.2

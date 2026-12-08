@@ -18,10 +18,12 @@
     "test:coverage": "jest --runInBand --coverage",
     "build": "ncc build src/main.ts --out dist/main && ncc build src/post.ts --out dist/post",
     "format": "prettier --write \"**/*.{cjs,json,md,mjs,mts,ts,yaml,yml}\"",
-    "docs:build": "tsx scripts/build-docs.ts"
+    "docs:list": "tsx scripts/docs.ts --list",
+    "docs:build": "sh scripts/docs.sh"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "commander": "^15.1.0",
     "cspell": "10.5.2",
     "highlight.js": "^11.12.0",
     "jest": "30.5.2",
