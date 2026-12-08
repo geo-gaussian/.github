@@ -71,6 +71,33 @@ a {
   font-size: 14pt;
 }
 
-h1, h2, h3 {
+/* Keep headings attached to the content that follows them */
+h1, h2, h3, h4, h5, h6 {
   font-weight: bold!important;
+  break-after: avoid;
+  page-break-after: avoid;
+  break-inside: avoid;
+  margin-top: 2em;
+}
+
+/* Optional: Prevent single stray lines (orphans/widows) at page boundaries */
+p, li {
+  orphans: 3;
+  widows: 3;
+}
+
+h1 {
+  font-size: 20pt;
+}
+
+h2 {
+  font-size: 18pt;
+}
+
+h3 {
+  font-size: 16pt;
+}
+
+h4, h5, h6 {
+  font-size: 14pt;
 }
