@@ -1,0 +1,76 @@
+@page {
+  size: 210mm 297mm;
+  margin: 15mm;
+}
+
+.markdown-body {
+  font-size: 1em;
+  line-height: 1.25em;
+  color: #000;
+  max-width: none;
+  padding: 0;
+}
+
+/* Keep code blocks, Mermaid diagrams, and math intact across page turns */
+pre,
+.mermaid,
+.katex-display {
+  break-inside: avoid;
+}
+
+/* Print-safe monospaced text: black on grey, no colour cues */
+code,
+kbd,
+samp,
+pre,
+pre code {
+  color: #070 !important;
+  background-color: #eee !important;
+  border-color: #ddd !important;
+  font-family: 'Cascadia Code', 'Courier New', monospace, Consolas !important;
+  font-size: 1em !important;
+}
+
+code {
+  padding: 0.1em 0.3em;
+  border: 1px solid #ddd;
+  border-radius: 3pt;
+}
+
+pre {
+  padding: 8pt;
+  border: 1px solid #ddd;
+  border-radius: 3pt;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+}
+
+/* Defeat syntax-highlight themes from Chromium-based exporters */
+.hljs,
+.hljs * {
+  color: #070 !important;
+  background: transparent !important;
+}
+
+/* Links must not depend on colour either */
+a {
+  color: #070 !important;
+  text-decoration: underline;
+}
+
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-family: 'Trebuchet MS';
+  font-size: 14pt;
+}
+
+h1, h2, h3 {
+  font-weight: bold!important;
+}
