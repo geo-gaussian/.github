@@ -66,6 +66,9 @@ overrides:
       - '/actions\/(?:upload|download)-artifact\b/g'
       - '/\btypes:\s*\[(?:[a-z_]+,\s*)*synchronize(?:,\s*[a-z_]+)*\]/g'
       - '/^\s*color\s*:/gm'
+  - filename: .scripts/build-docs.ts
+    ignoreRegExpList:
+      - '/^\s*mermaid\.initialize/g'
 
 # cspell:enable
 

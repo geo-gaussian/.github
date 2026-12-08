@@ -1,2 +1,4 @@
 covdata
 ldflags
+katex
+latex

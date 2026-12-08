@@ -5,7 +5,7 @@
   "type": "commonjs",
   "packageManager": "pnpm@12.21.0",
   "engines": {
-    "node": ">=24.0.0",
+    "node": ">=26.5.0",
     "pnpm": "12.21.0"
   },
   "scripts": {
@@ -17,13 +17,22 @@
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
     "build": "ncc build src/main.ts --out dist/main && ncc build src/post.ts --out dist/post",
-    "format": "prettier --write \"**/*.{cjs,json,md,mjs,mts,ts,yaml,yml}\""
+    "format": "prettier --write \"**/*.{cjs,json,md,mjs,mts,ts,yaml,yml}\"",
+    "docs:build": "tsx scripts/build-docs.ts"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "^26.6.11",
     "cspell": "10.5.2",
+    "highlight.js": "^11.12.0",
     "jest": "30.5.2",
+    "katex": "^0.19.1",
+    "marked-highlight": "^2.2.4",
+    "marked-katex-extension": "^5.1.13",
+    "md-to-pdf": "^5.2.5",
+    "mermaid": "^12.4.1",
     "prettier": "3.10.1",
+    "puppeteer": "^26.0.0",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3"
   }
 }
