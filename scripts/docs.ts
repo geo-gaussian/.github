@@ -19,9 +19,11 @@ const OUTPUT_DIR = path.resolve(ROOT_DIR, 'bin/docs');
 
 const STYLESHEET_PATH = path.resolve(ROOT_DIR, 'styles/remarkable.css');
 
-const KATEX_CSS = path.resolve(ROOT_DIR, 'node_modules/katex/dist/katex.min.css');
-const HLJS_CSS = path.resolve(ROOT_DIR, 'node_modules/highlight.js/styles/github.min.css');
-const MERMAID_JS = path.resolve(ROOT_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
+// Resolve assets from the .github builder directory, not the target repo
+const BUILDER_DIR = path.resolve(__dirname, '..');
+const KATEX_CSS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.css');
+const HLJS_CSS = path.join(BUILDER_DIR, 'node_modules/highlight.js/styles/github.min.css');
+const MERMAID_JS = path.join(BUILDER_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
 
 const IGNORE_DIRS = new Set([
   '.git',
@@ -88,17 +90,30 @@ async function buildDocs(): Promise<void> {
             langPrefix: 'hljs language-',
             highlight(code, lang) {
               if (lang === 'mermaid') return code;
+              // Normalize leading tabs or 4-space indentation to 2 spaces
+              const normalizedCode = code
+                .replace(/\t/g, '  ')
+                .replace(/^( {4})+/gm, (match) => '  '.repeat(match.length / 4));
+
               const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-              return hljs.highlight(code, { language }).value;
+              return hljs.highlight(normalizedCode, { language }).value;
             },
           }),
           {
             renderer: {
-              code({ text, lang }: { text: string; lang?: string }) {
+              code(text: string, info?: string) {
+                const lang = (info || '').trim().split(/\s+/)[0];
                 if (lang === 'mermaid') {
                   return `<div class="mermaid">${text}</div>`;
                 }
                 return false;
+              },
+              heading(text: string, level: number) {
+                const alignedText = text.replace(
+                  /^\s*(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u,
+                  '<span class="heading-emoji">$1</span>',
+                );
+                return `<h${level}>${alignedText}</h${level}>\n`;
               },
             },
           },
@@ -107,7 +122,7 @@ async function buildDocs(): Promise<void> {
           { path: MERMAID_JS },
           {
             content: `
-              mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+              mermaid.initialize({ startOnLoad: false, theme: 'neutral', forceLegacyMathML: true });
               (async () => {
                 await mermaid.run({ querySelector: '.mermaid' });
               })();
@@ -115,14 +130,7 @@ async function buildDocs(): Promise<void> {
           },
         ],
         pdf_options: {
-          width: '210mm',
-          height: '297mm',
-          margin: {
-            top: '15mm',
-            right: '15mm',
-            bottom: '15mm',
-            left: '15mm',
-          },
+          preferCSSPageSize: true,
           printBackground: true,
         },
       },

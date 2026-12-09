@@ -73,6 +73,11 @@ overrides:
     includeRegExpList:
       - comments
       - content\s*:\s*['"][^'"]*['"]
+  - filename: RANDOM.md
+    ignoreRegExpList:
+      - '/mathbf|mathrm|mathit|mathbb|mathcal|mathfrak|mathtt|mathscr|mathsf|mathboldsf|mathitsf/g'
+      - '/oiint|vmatrix|pmatrix|bmatrix/g'
+      - '/Ampère|FDTD|Fdtd|Poynting/g'
 # cspell:enable
 
 # cspell:disable
