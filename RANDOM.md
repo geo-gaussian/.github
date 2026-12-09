@@ -130,12 +130,10 @@ export function stepYee1D(grid: FdtdGrid): void {
   const { ez, hy, dx, dt } = grid;
   const ch = dt / (MU_0 * dx);
   const ce = dt / (EPSILON_0 * dx);
-
   // Update magnetic field H_y at half-integer time steps
   for (let i = 0; i < hy.length - 1; i++) {
     hy[i] += ch * (ez[i + 1] - ez[i]);
   }
-
   // Update electric field E_z at integer time steps
   for (let i = 1; i < ez.length; i++) {
     ez[i] += ce * (hy[i] - hy[i - 1]);

@@ -133,7 +133,7 @@
 /* 8. Code Blocks */
 .markdown-body pre {
   font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
-  font-size: 12pt;
+  font-size: 14pt;
   line-height: 1.45;
   color: #000;
   background-color: #f6f6f6;
@@ -357,7 +357,7 @@
   width: 100%;
   border-collapse: collapse;
   margin: 1em 0;
-  font-size: 12pt;
+  font-size: 14pt;
 }
 
 .markdown-body th,
