@@ -22,6 +22,9 @@ const STYLESHEET_PATH = path.resolve(ROOT_DIR, 'styles/remarkable.css');
 // Resolve assets from the .github builder directory, not the target repo
 const BUILDER_DIR = path.resolve(__dirname, '..');
 const KATEX_CSS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.css');
+const KATEX_JS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.js');
+const PSEUDOCODE_CSS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.css');
+const PSEUDOCODE_JS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.js');
 const HLJS_CSS = path.join(BUILDER_DIR, 'node_modules/highlight.js/styles/github.min.css');
 const MERMAID_JS = path.join(BUILDER_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
 
@@ -82,14 +85,21 @@ async function buildDocs(): Promise<void> {
       { path: file },
       {
         dest: targetPdf,
-        stylesheet: [HLJS_CSS, KATEX_CSS, STYLESHEET_PATH],
+        stylesheet: [HLJS_CSS, KATEX_CSS, PSEUDOCODE_CSS, STYLESHEET_PATH],
         body_class: ['markdown-body'],
         marked_extensions: [
           markedKatex({ throwOnError: false }),
           markedHighlight({
             langPrefix: 'hljs language-',
             highlight(code, lang) {
-              if (lang === 'mermaid') return code;
+              if (lang === 'mermaid') {
+                return code;
+              }
+
+              if (lang === 'algorithm') {
+                return code;
+              }
+
               // Normalize leading tabs or 4-space indentation to 2 spaces
               const normalizedCode = code
                 .replace(/\t/g, '  ')
@@ -106,6 +116,27 @@ async function buildDocs(): Promise<void> {
                 if (lang === 'mermaid') {
                   return `<div class="mermaid">${text}</div>`;
                 }
+                if (lang === 'algorithm') {
+                  // Add caption and wrap algorithm code in LaTeX environment
+                  const captionMatch = text.match(/\\caption\{([^}]*)\}/);
+                  const caption = captionMatch ? captionMatch[1] : 'noname';
+                  text = text.replace(/\\caption\{([^}]*)\}/, '');
+                  text = `
+                    \\begin{algorithm}
+                    \\caption{${caption}}
+                    \\begin{algorithmic}
+                    ${text}
+                    \\end{algorithmic}
+                    \\end{algorithm}
+                  `;
+
+                  // Escape HTML special chars so < or > in math don't break tags before pseudocode.js parses them
+                  const escaped = text
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                  return `<pre class="pseudocode">${escaped}</pre>\n`;
+                }
                 return false;
               },
               heading(text: string, level: number) {
@@ -119,13 +150,45 @@ async function buildDocs(): Promise<void> {
           },
         ],
         script: [
+          { path: KATEX_JS },
+          { path: PSEUDOCODE_JS },
           { path: MERMAID_JS },
           {
             content: `
-              mermaid.initialize({ startOnLoad: false, theme: 'neutral', forceLegacyMathML: true });
-              (async () => {
-                await mermaid.run({ querySelector: '.mermaid' });
-              })();
+              function renderAll() {
+                if (window.mermaid) {
+                  mermaid.initialize({ startOnLoad: false, theme: 'neutral', forceLegacyMathML: true });
+                  (async () => {
+                    await mermaid.run({ querySelector: '.mermaid' });
+                  })();
+                }
+
+                const blocks = document.querySelectorAll('.pseudocode');
+                if (window.pseudocode && blocks.length > 0) {
+                  try {
+                    blocks.forEach((block, index) => {
+                      pseudocode.renderElement(block, {
+                        lineNumber: true,
+                        lineNumberPunc: ':',
+                        noEnd: false,
+                        captionCount: index,
+                      });
+                    });
+                  } catch (err) {
+                    // Surface any pseudocode parse error visibly inside the PDF
+                    blocks.forEach((el) => {
+                      el.style.color = 'red';
+                      el.textContent = 'Pseudocode error: ' + err.message + '\\n\\n' + el.textContent;
+                    });
+                  }
+                }
+              }
+
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderAll);
+              } else {
+                renderAll();
+              }
             `,
           },
         ],

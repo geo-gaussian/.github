@@ -142,3 +142,46 @@ export function stepYee1D(grid: FdtdGrid): void {
   }
 }
 ```
+
+## ፨ 6. Algorithms
+
+Example of algorithm in Markdown:
+
+```algorithm
+\caption{Euclid's algorithm}
+\Input Non-negative integers $a$ and $b$
+\Output Non-negative integer equals to Greatest Common Divisor of $a$ and $b$
+\Function{gcd}{$a, b$}
+  \While{$b \neq 0$}
+    \State $r \gets a \bmod b$
+    \State $a \gets b$
+    \State $b \gets r$
+  \EndWhile
+  \Return $a$
+\EndFunction
+```
+
+Another one:
+
+```algorithm
+% This quicksort algorithm is extracted from Chapter 7, Introduction to Algorithms (3rd edition)
+\caption{Quicksort}
+\Procedure{Quicksort}{$A, p, r$}
+    \If{$p < r$}
+        \State $q = $ \CALL{Partition}{$A, p, r$}
+        \State \Call{Quicksort}{$A, p, q - 1$}
+        \State \Call{Quicksort}{$A, q + 1, r$}
+    \EndIf
+\EndProcedure
+\Procedure{Partition}{$A, p, r$}
+    \State $x = A[r]$
+    \State $i = p - 1$
+    \For{$j = p$ \TO $r - 1$}
+        \If{$A[j] < x$}
+            \State $i = i + 1$
+            \State exchange $A[i]$ with $A[j]$
+        \EndIf
+        \State exchange $A[i]$ with $A[r]$
+    \EndFor
+\EndProcedure
+```

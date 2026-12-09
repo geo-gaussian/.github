@@ -385,3 +385,61 @@
   text-align: center;
   margin: 1.2em 0;
 }
+
+/* 12. Pseudocode / Algorithm Floats (algorithm2e vertical scope lines) */
+.ps-root {
+  font-family: 'Literata', Charter, Georgia, serif !important;
+  font-size: 14pt !important;
+  line-height: 1.45 !important;
+  margin: 1.2em 0 !important;
+  break-inside: avoid;
+}
+
+.ps-root .ps-algorithm {
+  border-top: 1.5pt solid #000 !important;
+  border-bottom: 1.5pt solid #000 !important;
+  padding: 6pt 0 !important;
+}
+
+.ps-root .ps-algorithm > .ps-line:first-child {
+  border-bottom: 0.75pt solid #000 !important;
+  padding-bottom: 4pt !important;
+  margin-bottom: 4pt !important;
+}
+
+.ps-root .ps-algorithmic > .ps-block {
+  border-left: none !important;
+  margin-left: 2em !important;
+  padding-left: 0 !important;
+}
+
+.ps-root .ps-keyword {
+  font-family: 'Cascadia Code', monospace !important;
+  font-weight: 700 !important;
+  color: #000 !important;
+}
+
+.ps-root .ps-comment {
+  color: #555 !important;
+  font-style: italic !important;
+}
+
+/* Remove any margin-left / padding-left overrides on .ps-block */
+.ps-root .ps-block {
+  position: relative;
+}
+
+/* Draw the vertical scope line cleanly without shifting line numbers */
+.ps-root .ps-block::before {
+  content: '';
+  position: absolute;
+  top: 0.15em;
+  bottom: 0.15em;
+  left: -1em;
+  border-left: 0.75pt solid #555;
+}
+
+/* Optional: Hide the vertical line on the outermost Procedure/Function wrapper */
+.ps-root .ps-algorithmic > .ps-block::before {
+  display: none;
+}

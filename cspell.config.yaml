@@ -69,6 +69,8 @@ overrides:
   - filename: scripts/docs.ts
     ignoreRegExpList:
       - '/mermaid\.initialize/g'
+      - '/style.color/g'
+      - '/lineNumberPunc/g'
   - filename: '**/*.{css,scss}'
     includeRegExpList:
       - comments
