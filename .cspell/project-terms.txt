@@ -2,3 +2,4 @@ covdata
 ldflags
 katex
 latex
+shiki

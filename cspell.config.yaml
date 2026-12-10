@@ -23,6 +23,7 @@ ignorePaths:
   - .specify/templates/**
   - .specify/workflows/speckit/**
   - .github/skills/**
+  - themes/**
 
 dictionaryDefinitions:
   - name: project-terms
@@ -92,6 +93,8 @@ flagWords:
   - synchronize->synchronise
   - synchronized->synchronised
   - synchronizing->synchronising
+  - normalize->normalise
+  - normalized->normalised
   - initialize->initialise
   - initialized->initialised
   - initialization->initialisation
