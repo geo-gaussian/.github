@@ -145,7 +145,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-align: left;
-  break-inside: avoid;
 }
 
 .markdown-body pre code {
