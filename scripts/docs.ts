@@ -1,11 +1,11 @@
 import { Command } from 'commander';
 import fs from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mdToPdf } from 'md-to-pdf';
-import { markedHighlight } from 'marked-highlight';
 import markedKatex from 'marked-katex-extension';
-import hljs from 'highlight.js';
+import { createHighlighter } from 'shiki';
 
 const program = new Command();
 
@@ -25,8 +25,8 @@ const KATEX_CSS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.css'
 const KATEX_JS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.js');
 const PSEUDOCODE_CSS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.css');
 const PSEUDOCODE_JS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.js');
-const HLJS_CSS = path.join(BUILDER_DIR, 'node_modules/highlight.js/styles/github.min.css');
 const MERMAID_JS = path.join(BUILDER_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
+const THEME_PATH = path.join(BUILDER_DIR, 'themes/e-ink-espresso-soda.json');
 
 const IGNORE_DIRS = new Set([
   '.git',
@@ -68,6 +68,50 @@ async function getMarkdownFiles(targetPath: string): Promise<string[]> {
 
 async function buildDocs(): Promise<void> {
   const targetPath = options.source ? path.resolve(process.cwd(), options.source) : ROOT_DIR;
+
+  // Load VS Code Espresso Soda theme JSON and initialise Shiki once
+  const rawTheme = readFileSync(THEME_PATH, 'utf-8')
+    .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '') // Strip block and line comments
+    .replace(/,\s*([}\]])/g, '$1'); // Strip trailing commas
+
+  const espressoTheme = JSON.parse(rawTheme);
+  const highlighter = await createHighlighter({
+    themes: [espressoTheme],
+    langs: [
+      'c',
+      'cpp',
+      'csharp',
+      'css',
+      'dockerfile',
+      'go',
+      'html',
+      'json',
+      'jsonc',
+      'jsonl',
+      'jsx',
+      'latex',
+      'markdown',
+      'pascal',
+      'php',
+      'python',
+      'r',
+      'ruby',
+      'rust',
+      'sh',
+      'sql',
+      'tex',
+      'tsx',
+      'typescript',
+      'xml',
+      'yaml',
+    ],
+  });
+
+  const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS];
+  if (existsSync(STYLESHEET_PATH)) {
+    stylesheets.push(STYLESHEET_PATH);
+  }
+
   const files = await getMarkdownFiles(targetPath);
 
   for (const file of files) {
@@ -85,30 +129,10 @@ async function buildDocs(): Promise<void> {
       { path: file },
       {
         dest: targetPdf,
-        stylesheet: [HLJS_CSS, KATEX_CSS, PSEUDOCODE_CSS, STYLESHEET_PATH],
+        stylesheet: stylesheets,
         body_class: ['markdown-body'],
         marked_extensions: [
           markedKatex({ throwOnError: false }),
-          markedHighlight({
-            langPrefix: 'hljs language-',
-            highlight(code, lang) {
-              if (lang === 'mermaid') {
-                return code;
-              }
-
-              if (lang === 'algorithm') {
-                return code;
-              }
-
-              // Normalize leading tabs or 4-space indentation to 2 spaces
-              const normalizedCode = code
-                .replace(/\t/g, '  ')
-                .replace(/^( {4})+/gm, (match) => '  '.repeat(match.length / 4));
-
-              const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-              return hljs.highlight(normalizedCode, { language }).value;
-            },
-          }),
           {
             renderer: {
               code(text: string, info?: string) {
@@ -137,7 +161,17 @@ async function buildDocs(): Promise<void> {
                     .replace(/>/g, '&gt;');
                   return `<pre class="pseudocode">${escaped}</pre>\n`;
                 }
-                return false;
+
+                // Normalise leading tabs indentation to 2 spaces
+                text = text.replace(/\t/g, '  ');
+
+                // Highlight code using the highlighter
+                const loadedLangs = highlighter.getLoadedLanguages();
+                const resolvedLang = loadedLangs.includes(lang) ? lang : 'text';
+                return highlighter.codeToHtml(text, {
+                  lang: resolvedLang,
+                  theme: espressoTheme.name,
+                });
               },
               heading(text: string, level: number) {
                 const alignedText = text.replace(
