@@ -3,3 +3,4 @@ ldflags
 katex
 latex
 shiki
+riscv
