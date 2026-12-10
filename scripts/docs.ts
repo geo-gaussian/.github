@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mdToPdf } from 'md-to-pdf';
-import { markedHighlight } from 'marked-highlight';
 import markedKatex from 'marked-katex-extension';
 import { createHighlighter } from 'shiki';
 
@@ -27,7 +26,7 @@ const KATEX_JS = path.join(BUILDER_DIR, 'node_modules/katex/dist/katex.min.js');
 const PSEUDOCODE_CSS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.css');
 const PSEUDOCODE_JS = path.join(BUILDER_DIR, 'node_modules/pseudocode/build/pseudocode.min.js');
 const MERMAID_JS = path.join(BUILDER_DIR, 'node_modules/mermaid/dist/mermaid.min.js');
-const THEME_PATH = path.join(BUILDER_DIR, 'themes/espresso-soda.json');
+const THEME_PATH = path.join(BUILDER_DIR, 'themes/e-ink-espresso-soda.json');
 
 const IGNORE_DIRS = new Set([
   '.git',
