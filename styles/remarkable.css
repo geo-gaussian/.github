@@ -328,11 +328,16 @@
   font-weight: 600;
 }
 
-.markdown-body thead {
+.markdown-body thead, .markdown-body tfoot {
   page-break-inside: avoid;
   page-break-after: avoid;
   page-break-before: avoid;
   break-after: avoid;
+  break-inside: avoid;
+}
+
+.markdown-body tr {
+  page-break-inside: avoid;
   break-inside: avoid;
 }
 
