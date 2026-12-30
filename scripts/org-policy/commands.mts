@@ -1,6 +1,7 @@
 import type { JsonObject, PolicyClient, RepositorySummary } from './github.mjs';
 import {
   diffRepositorySettings,
+  REPOSITORY_SETTING_LABELS,
   repositoryApiSettings,
   repositoryPatch,
   rulesetApiPayload,
@@ -30,7 +31,8 @@ function formatValue(value: unknown): string {
 }
 
 function describeDiff(diff: RepositorySettingDiff): string {
-  return `  - ${diff.key}: ${formatValue(diff.actual)} -> ${formatValue(diff.expected)}`;
+  const label = REPOSITORY_SETTING_LABELS[diff.key];
+  return `  - ${label}: ${formatValue(diff.actual)} -> ${formatValue(diff.expected)}`;
 }
 
 function repositoryNoun(count: number): string {

@@ -186,4 +186,5 @@ addPolicyOption(
   });
 });
 
-program.parse(process.argv);
+const cliArgs = process.argv.slice(2).filter((argument) => argument !== '--');
+program.parse([process.argv[0], process.argv[1], ...cliArgs]);

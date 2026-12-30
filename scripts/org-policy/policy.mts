@@ -82,6 +82,20 @@ export const REPOSITORY_SETTING_KEYS: readonly RepositorySettingKey[] = [
   'has_discussions',
 ];
 
+export const REPOSITORY_SETTING_LABELS: Record<RepositorySettingKey, string> = {
+  allow_squash_merge: 'allow-squash-merge',
+  allow_merge_commit: 'allow-merge-commit',
+  allow_rebase_merge: 'allow-rebase-merge',
+  squash_merge_commit_title: 'squash-merge-commit-title',
+  squash_merge_commit_message: 'squash-merge-commit-message',
+  delete_branch_on_merge: 'delete-branch-on-merge',
+  pull_request_creation_policy: 'pull-request-creation-policy',
+  has_projects: 'projects-enabled',
+  has_pages: 'pages-enabled',
+  has_wiki: 'wikis-enabled',
+  has_discussions: 'discussions-enabled',
+};
+
 export interface RepositorySettingDiff {
   key: RepositorySettingKey;
   expected: RepositoryApiSettings[RepositorySettingKey];

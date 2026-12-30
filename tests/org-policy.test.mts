@@ -21,6 +21,7 @@ import type {
 import {
   diffRepositorySettings,
   loadPolicy,
+  REPOSITORY_SETTING_LABELS,
   repositoryApiSettings,
   repositoryPatch,
   rulesetApiPayload,
@@ -272,6 +273,22 @@ describe('policy parsing and translation', () => {
 });
 
 describe('repository diffing', () => {
+  it('maps API setting keys to kebab-case policy labels', () => {
+    assert.deepEqual(REPOSITORY_SETTING_LABELS, {
+      allow_squash_merge: 'allow-squash-merge',
+      allow_merge_commit: 'allow-merge-commit',
+      allow_rebase_merge: 'allow-rebase-merge',
+      squash_merge_commit_title: 'squash-merge-commit-title',
+      squash_merge_commit_message: 'squash-merge-commit-message',
+      delete_branch_on_merge: 'delete-branch-on-merge',
+      pull_request_creation_policy: 'pull-request-creation-policy',
+      has_projects: 'projects-enabled',
+      has_pages: 'pages-enabled',
+      has_wiki: 'wikis-enabled',
+      has_discussions: 'discussions-enabled',
+    });
+  });
+
   it('returns no differences when settings already match', () => {
     const desired = repositoryApiSettings(basePolicy.repositoryDefaults);
     assert.deepEqual(diffRepositorySettings({ ...desired }, desired), []);
@@ -395,7 +412,12 @@ describe('CLI commands', () => {
     );
     assert.equal(client.updatedRepositories.length, 0);
     assert.equal(client.enabledPages.length, 0);
-    assert.match(logs.join('\n'), /Dry run/);
+    const dryRunOutput = logs.join('\n');
+    assert.match(dryRunOutput, /Dry run/);
+    assert.match(dryRunOutput, /allow-merge-commit: true -> false/);
+    assert.match(dryRunOutput, /squash-merge-commit-message: "COMMIT_MESSAGES" -> "PR_BODY"/);
+    assert.match(dryRunOutput, /pages-enabled: false -> true/);
+    assert.doesNotMatch(dryRunOutput, /allow_merge_commit|has_pages|squash_merge_commit_message/);
 
     logs.length = 0;
     assert.equal(configureRepositoryCommand(client, basePolicy, 'geo-gaussian/demo', {}, io), 0);
@@ -543,6 +565,13 @@ describe('CLI help', () => {
     assert.match(rulesetHelp, /--policy <path>/);
     assert.match(rulesetHelp, /--required-approving-review-count <count>/);
     assert.match(rulesetHelp, /--required-signatures <boolean>/);
+
+    const rulesetHelpWithSeparator = execFileSync(
+      process.execPath,
+      ['--import', 'tsx', scriptPath, 'ruleset', 'apply', '--', '--help'],
+      { encoding: 'utf8' },
+    );
+    assert.match(rulesetHelpWithSeparator, /--dry-run/);
 
     const createHelp = execFileSync(
       process.execPath,
