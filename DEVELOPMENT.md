@@ -58,8 +58,9 @@ These commands call the authenticated `gh` CLI and need repository
 administration permissions. Creating or updating organisation rulesets needs
 the `admin:org` scope (`gh auth refresh -h github.com -s admin:org`).
 
-- `pnpm run policy:ruleset-apply -- [--dry-run] [--required-approving-review-count <count>] [--required-signatures <true|false>]`
-  creates or updates the `mainline` ruleset.
+- `pnpm run policy:ruleset-apply [--dry-run] [--required-approving-review-count <count>] [--required-signatures <true|false>]`
+  creates or updates the `mainline` ruleset. With pnpm 12, pass flags directly
+  without a `--` separator.
 - `pnpm run policy:repo-audit` reports drift across non-archived organisation
   repositories and exits non-zero when drift is found.
 - `pnpm run policy:repo-defaults` applies the defaults to existing non-archived
