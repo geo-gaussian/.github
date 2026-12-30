@@ -1,0 +1,36 @@
+# Organisation-wide repository policy for geo-gaussian.
+# Edit values here, then run the org-policy commands documented in DEVELOPMENT.md.
+organisation: geo-gaussian
+
+ruleset:
+  name: mainline
+  enforcement: active
+  repositories:
+    include: ['~ALL']
+    exclude: []
+  branches:
+    include: ['~DEFAULT_BRANCH']
+    exclude: []
+  pull-request:
+    allowed-merge-methods: [squash]
+    required-approving-review-count: 0
+    dismiss-stale-reviews-on-push: false
+    require-code-owner-review: false
+    require-last-push-approval: false
+    required-review-thread-resolution: false
+  block-deletions: true
+  block-force-pushes: true
+  required-signatures: false
+
+repository-defaults:
+  allow-squash-merge: true
+  allow-merge-commit: false
+  allow-rebase-merge: false
+  squash-merge-commit-title: PR_TITLE
+  squash-merge-commit-message: PR_BODY
+  delete-branch-on-merge: true
+  pull-request-creation-policy: collaborators_only
+  projects-enabled: true
+  pages-enabled: true
+  wikis-enabled: false
+  discussions-enabled: true
