@@ -37,6 +37,25 @@ function repositoryNoun(count: number): string {
   return count === 1 ? 'repository' : 'repositories';
 }
 
+function applyRepositorySettingDiffs(
+  client: PolicyClient,
+  repository: string,
+  diffs: RepositorySettingDiff[],
+): void {
+  const repositoryDiffs = diffs.filter((diff) => diff.key !== 'has_pages');
+  if (repositoryDiffs.length > 0) {
+    client.updateRepository(repository, repositoryPatch(repositoryDiffs));
+  }
+  const pagesDiff = diffs.find((diff) => diff.key === 'has_pages');
+  if (pagesDiff) {
+    if (pagesDiff.expected === true) {
+      client.enablePages(repository);
+    } else {
+      client.disablePages(repository);
+    }
+  }
+}
+
 function parseRepositoryName(selector: string, organisation: string): string {
   const trimmed = selector.trim();
   if (trimmed === '') throw new Error('Repository name must not be empty.');
@@ -119,7 +138,7 @@ export function configureRepositoryCommand(
     return 0;
   }
 
-  client.updateRepository(repository, repositoryPatch(diffs));
+  applyRepositorySettingDiffs(client, repository, diffs);
   io.log(`Updated ${diffs.length} setting(s) on ${fullName}.`);
   return 0;
 }
@@ -194,7 +213,7 @@ function auditRepository(
     io.log(`${fullName}: drift`);
     for (const diff of diffs) io.log(describeDiff(diff));
     if (options.fix) {
-      client.updateRepository(repository.name, repositoryPatch(diffs));
+      applyRepositorySettingDiffs(client, repository.name, diffs);
       io.log(`${fullName}: updated ${diffs.length} setting(s).`);
     }
     return { repository, diffs };

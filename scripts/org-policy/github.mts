@@ -21,6 +21,8 @@ export interface PolicyClient {
   readonly organisation: string;
   getRepository(name: string): JsonObject;
   updateRepository(name: string, patch: JsonObject): void;
+  enablePages(name: string): void;
+  disablePages(name: string): void;
   listRepositories(): RepositorySummary[];
   createRepository(payload: JsonObject): void;
   listRulesets(): RulesetSummary[];
@@ -100,6 +102,17 @@ export class GitHubClient implements PolicyClient {
       ['--method', 'PATCH', '--input', '-', `repos/${this.organisation}/${name}`],
       JSON.stringify(patch),
     );
+  }
+
+  enablePages(name: string): void {
+    this.apiVoid(
+      ['--method', 'POST', '--input', '-', `repos/${this.organisation}/${name}/pages`],
+      JSON.stringify({ build_type: 'workflow' }),
+    );
+  }
+
+  disablePages(name: string): void {
+    this.apiVoid(['--method', 'DELETE', `repos/${this.organisation}/${name}/pages`]);
   }
 
   listRepositories(): RepositorySummary[] {

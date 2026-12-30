@@ -30,3 +30,7 @@ repository-defaults:
   squash-merge-commit-message: PR_BODY
   delete-branch-on-merge: true
   pull-request-creation-policy: collaborators_only
+  projects-enabled: true
+  pages-enabled: true
+  wikis-enabled: false
+  discussions-enabled: true

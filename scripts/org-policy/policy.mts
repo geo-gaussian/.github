@@ -40,6 +40,10 @@ export interface RepositoryDefaults {
   squashMergeCommitMessage: SquashMergeCommitMessage;
   deleteBranchOnMerge: boolean;
   pullRequestCreationPolicy: PullRequestCreationPolicy;
+  projectsEnabled: boolean;
+  pagesEnabled: boolean;
+  wikisEnabled: boolean;
+  discussionsEnabled: boolean;
 }
 
 export interface Policy {
@@ -56,6 +60,10 @@ export interface RepositoryApiSettings {
   squash_merge_commit_message: SquashMergeCommitMessage;
   delete_branch_on_merge: boolean;
   pull_request_creation_policy: PullRequestCreationPolicy;
+  has_projects: boolean;
+  has_pages: boolean;
+  has_wiki: boolean;
+  has_discussions: boolean;
 }
 
 export type RepositorySettingKey = keyof RepositoryApiSettings;
@@ -68,6 +76,10 @@ export const REPOSITORY_SETTING_KEYS: readonly RepositorySettingKey[] = [
   'squash_merge_commit_message',
   'delete_branch_on_merge',
   'pull_request_creation_policy',
+  'has_projects',
+  'has_pages',
+  'has_wiki',
+  'has_discussions',
 ];
 
 export interface RepositorySettingDiff {
@@ -285,6 +297,10 @@ function validateRepositoryDefaults(value: unknown): RepositoryDefaults {
       'squash-merge-commit-message',
       'delete-branch-on-merge',
       'pull-request-creation-policy',
+      'projects-enabled',
+      'pages-enabled',
+      'wikis-enabled',
+      'discussions-enabled',
     ],
     'repository-defaults',
   );
@@ -320,6 +336,16 @@ function validateRepositoryDefaults(value: unknown): RepositoryDefaults {
       record['pull-request-creation-policy'],
       PULL_REQUEST_CREATION_POLICIES,
       'repository-defaults.pull-request-creation-policy',
+    ),
+    projectsEnabled: expectBoolean(
+      record['projects-enabled'],
+      'repository-defaults.projects-enabled',
+    ),
+    pagesEnabled: expectBoolean(record['pages-enabled'], 'repository-defaults.pages-enabled'),
+    wikisEnabled: expectBoolean(record['wikis-enabled'], 'repository-defaults.wikis-enabled'),
+    discussionsEnabled: expectBoolean(
+      record['discussions-enabled'],
+      'repository-defaults.discussions-enabled',
     ),
   };
 }
@@ -413,6 +439,10 @@ export function repositoryApiSettings(defaults: RepositoryDefaults): RepositoryA
     squash_merge_commit_message: defaults.squashMergeCommitMessage,
     delete_branch_on_merge: defaults.deleteBranchOnMerge,
     pull_request_creation_policy: defaults.pullRequestCreationPolicy,
+    has_projects: defaults.projectsEnabled,
+    has_pages: defaults.pagesEnabled,
+    has_wiki: defaults.wikisEnabled,
+    has_discussions: defaults.discussionsEnabled,
   };
 }
 
@@ -432,6 +462,8 @@ export function diffRepositorySettings(
 export function repositoryPatch(diffs: RepositorySettingDiff[]): UnknownRecord {
   const patch: UnknownRecord = {};
   for (const diff of diffs) {
+    // GitHub Pages is enabled or disabled through the Pages API, not PATCH.
+    if (diff.key === 'has_pages') continue;
     patch[diff.key] = diff.expected;
   }
   return patch;

@@ -57,6 +57,8 @@ class FakeClient implements PolicyClient {
   readonly rulesets: JsonObject[] = [];
   readonly createdRepositories: JsonObject[] = [];
   readonly updatedRepositories: Array<{ name: string; patch: JsonObject }> = [];
+  readonly enabledPages: string[] = [];
+  readonly disabledPages: string[] = [];
   readonly createdRulesets: OrgRulesetPayload[] = [];
   readonly updatedRulesets: Array<{ id: number; payload: OrgRulesetPayload }> = [];
   createdRepositoryTemplate: JsonObject = {
@@ -91,6 +93,18 @@ class FakeClient implements PolicyClient {
     if (!repository) throw new Error(`Missing repository ${name}.`);
     Object.assign(repository, patch);
     this.updatedRepositories.push({ name, patch });
+  }
+
+  enablePages(name: string): void {
+    const repository = this.repositories.get(name);
+    if (repository) repository.has_pages = true;
+    this.enabledPages.push(name);
+  }
+
+  disablePages(name: string): void {
+    const repository = this.repositories.get(name);
+    if (repository) repository.has_pages = false;
+    this.disabledPages.push(name);
   }
 
   listRepositories(): RepositorySummary[] {
@@ -148,6 +162,10 @@ describe('policy parsing and translation', () => {
       squashMergeCommitMessage: 'PR_BODY',
       deleteBranchOnMerge: true,
       pullRequestCreationPolicy: 'collaborators_only',
+      projectsEnabled: true,
+      pagesEnabled: true,
+      wikisEnabled: false,
+      discussionsEnabled: true,
     });
   });
 
@@ -201,6 +219,10 @@ describe('policy parsing and translation', () => {
       squash_merge_commit_message: 'PR_BODY',
       delete_branch_on_merge: true,
       pull_request_creation_policy: 'collaborators_only',
+      has_projects: true,
+      has_pages: true,
+      has_wiki: false,
+      has_discussions: true,
     });
   });
 
@@ -261,11 +283,12 @@ describe('repository diffing', () => {
       ...desired,
       allow_merge_commit: true,
       squash_merge_commit_message: 'COMMIT_MESSAGES',
+      has_pages: false,
     };
     const diffs = diffRepositorySettings(current, desired);
     assert.deepEqual(
       diffs.map((diff) => diff.key),
-      ['allow_merge_commit', 'squash_merge_commit_message'],
+      ['allow_merge_commit', 'squash_merge_commit_message', 'has_pages'],
     );
     assert.deepEqual(repositoryPatch(diffs), {
       allow_merge_commit: false,
@@ -362,6 +385,7 @@ describe('CLI commands', () => {
     client.setRepository('demo', {
       allow_merge_commit: true,
       squash_merge_commit_message: 'COMMIT_MESSAGES',
+      has_pages: false,
     });
     const { io, logs } = createIO();
 
@@ -370,6 +394,7 @@ describe('CLI commands', () => {
       0,
     );
     assert.equal(client.updatedRepositories.length, 0);
+    assert.equal(client.enabledPages.length, 0);
     assert.match(logs.join('\n'), /Dry run/);
 
     logs.length = 0;
@@ -379,6 +404,7 @@ describe('CLI commands', () => {
       allow_merge_commit: false,
       squash_merge_commit_message: 'PR_BODY',
     });
+    assert.deepEqual(client.enabledPages, ['demo']);
 
     assert.deepEqual(
       diffRepositorySettings(
@@ -391,7 +417,21 @@ describe('CLI commands', () => {
     logs.length = 0;
     assert.equal(configureRepositoryCommand(client, basePolicy, 'geo-gaussian/demo', {}, io), 0);
     assert.equal(client.updatedRepositories.length, 1);
+    assert.equal(client.enabledPages.length, 1);
     assert.match(logs.join('\n'), /already configured/);
+  });
+
+  it('disables Pages when pages-enabled is false', () => {
+    const client = new FakeClient();
+    client.setRepository('demo');
+    const policy = clonePolicy();
+    policy.repositoryDefaults.pagesEnabled = false;
+    const { io } = createIO();
+
+    assert.equal(configureRepositoryCommand(client, policy, 'demo', {}, io), 0);
+    assert.deepEqual(client.updatedRepositories, []);
+    assert.deepEqual(client.disabledPages, ['demo']);
+    assert.equal(client.getRepository('demo').has_pages, false);
   });
 
   it('accepts bare or organisation-qualified repository names', () => {
@@ -405,6 +445,7 @@ describe('CLI commands', () => {
     client.createdRepositoryTemplate = {
       ...repositoryApiSettings(basePolicy.repositoryDefaults),
       allow_merge_commit: true,
+      has_pages: false,
     };
     const { io, logs } = createIO();
 
@@ -438,6 +479,7 @@ describe('CLI commands', () => {
     assert.deepEqual(client.updatedRepositories, [
       { name: 'new-repo', patch: { allow_merge_commit: false } },
     ]);
+    assert.deepEqual(client.enabledPages, ['new-repo']);
   });
 
   it('audits existing repositories, skips archived ones and fixes drift with --fix', () => {
@@ -446,6 +488,7 @@ describe('CLI commands', () => {
     client.setRepository('drifting', {
       allow_merge_commit: true,
       squash_merge_commit_title: 'COMMIT_OR_PR_TITLE',
+      has_pages: false,
     });
     client.setRepository('archived-drift', { allow_merge_commit: true }, true);
     const { io, logs } = createIO();
@@ -469,6 +512,7 @@ describe('CLI commands', () => {
         },
       },
     ]);
+    assert.deepEqual(client.enabledPages, ['drifting']);
     assert.match(logs.join('\n'), /Fixed drift in 1 repository/);
     assert.deepEqual(
       diffRepositorySettings(

@@ -47,7 +47,9 @@ until an application adds and verifies the necessary files and dependencies.
 ruleset and default repository settings. Its keys and CLI flags use kebab-case;
 the scripts translate them to GitHub API names. Edit the values and reapply
 them to change defaults. Repository defaults also select the pull request title
-and body as the default squash commit title and message. For example, set
+and body as the default squash commit title and message, enable Projects,
+Pages and Discussions, and disable wikis. Pages is enabled or disabled through
+the GitHub Pages API using workflow builds. For example, set
 `required-signatures: true` and run `pnpm run policy:ruleset-apply` to require
 signed commits later; raising `required-approving-review-count` above zero
 requires another approver.
