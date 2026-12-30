@@ -34,11 +34,38 @@ CI runs it on pushes to `main` and version tags, pull requests targeting
 `main`, manual dispatches, and reusable workflow calls. A branch protection
 rule or ruleset must separately require the `lint` check to block merges.
 
-The existing `pnpm test` and `pnpm run test:coverage` scripts invoke Jest, but
-there are currently no tests, so they fail. The existing `pnpm run build`
+`pnpm test` runs the focused tests with Node's built-in test runner and
+`tsx`; `pnpm run test:coverage` adds coverage. The existing `pnpm run build`
 script refers to application entry points and a bundler that are not present.
-Do not treat these scripts as passing checks or prerequisites until an
+Do not treat that script as a passing check or prerequisite until an
 application adds and verifies the necessary files and dependencies.
+
+## 🗂️ Organisation Policy
+
+`policy.yaml` is the source of truth for the organisation-wide `mainline`
+ruleset and default repository settings. Its keys and CLI flags use kebab-case;
+the scripts translate them to GitHub API names. Edit the values and reapply
+them to change defaults. Repository defaults also select the pull request title
+and body as the default squash commit title and message. For example, set
+`required-signatures: true` and run `pnpm run policy:ruleset-apply` to require
+signed commits later; raising `required-approving-review-count` above zero
+requires another approver.
+
+These commands call the authenticated `gh` CLI and need repository
+administration permissions. Creating or updating organisation rulesets needs
+the `admin:org` scope (`gh auth refresh -h github.com -s admin:org`).
+
+- `pnpm run policy:ruleset-apply -- [--dry-run] [--required-approving-review-count <count>] [--required-signatures <true|false>]`
+  creates or updates the `mainline` ruleset.
+- `pnpm run policy:repo-audit` reports drift across non-archived organisation
+  repositories and exits non-zero when drift is found.
+- `pnpm run policy:repo-defaults` applies the defaults to existing non-archived
+  organisation repositories with `repo audit --fix`.
+- `pnpm exec tsx scripts/org-policy.ts repo configure <repository> [--dry-run]`
+  configures one repository, using either its name or `owner/name`.
+- `pnpm exec tsx scripts/org-policy.ts repo create <name> --visibility <public|private> [--description <text>] [--dry-run]`
+  creates a repository and applies the defaults immediately.
+- Every command accepts `--policy <path>` to use another policy file.
 
 ## 🧭 Spec-Driven Work
 
