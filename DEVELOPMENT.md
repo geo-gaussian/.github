@@ -28,17 +28,18 @@ explicitly. Use pnpm to manage dependencies and commit the updated lockfile.
 | `pnpm run lint:types`    | Type-check the TypeScript files included by `tsconfig.json`. |
 | `pnpm run format`        | Apply Prettier to supported files.                           |
 | `pnpm run setup-hooks`   | Install the local pre-commit hook configuration.             |
+| `pnpm test`              | Run focused tests with Node's test runner and `tsx`.         |
 
-Run `pnpm run lint` before submitting changes. The hook runs the same command.
-CI runs it on pushes to `main` and version tags, pull requests targeting
-`main`, manual dispatches, and reusable workflow calls. A branch protection
-rule or ruleset must separately require the `lint` check to block merges.
+Run `pnpm run lint` and `pnpm test` before submitting changes. The hook runs
+`pnpm run lint`. CI runs both on pushes to `main` and version tags, pull
+requests targeting `main`, manual dispatches, and reusable workflow calls. A
+branch protection rule or ruleset must separately require the `lint` check to
+block merges.
 
-`pnpm test` runs the focused tests with Node's built-in test runner and
-`tsx`; `pnpm run test:coverage` adds coverage. The existing `pnpm run build`
-script refers to application entry points and a bundler that are not present.
-Do not treat that script as a passing check or prerequisite until an
-application adds and verifies the necessary files and dependencies.
+`pnpm run test:coverage` adds coverage to the tests. The existing
+`pnpm run build` command refers to application entry points and a bundler that
+are not present. Do not treat that command as a passing check or prerequisite
+until an application adds and verifies the necessary files and dependencies.
 
 ## 🗂️ Organisation Policy
 
