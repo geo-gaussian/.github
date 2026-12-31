@@ -43,6 +43,9 @@ Every module provides:
   reference in a workflow job.
 - **A local entry point**: a command or tool invocation that uses the same
   implementation with consistent exit codes and outputs.
+- **A check CLI convention**: check modules expose `<module> check --root <repo>`,
+  returning zero on success and a non-zero status on failure. The shared Git
+  hook dispatcher calls this form for each installed check module.
 
 Keep one implementation behind both entry points. The local path must not
 require consumers to copy module scripts or configuration. Public modules must

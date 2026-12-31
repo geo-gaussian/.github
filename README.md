@@ -20,6 +20,24 @@ Organisation defaults, shared policy and community health files for the
 The organisation does not store application templates or module
 implementations here. Those live in the repositories that own them.
 
+## 🪝 Shared Git Hooks
+
+The shared pre-commit dispatcher lives at `hooks/pre-commit` and runs each
+installed check module CLI with `<module> check --root <repo>`.
+
+Clone this repository somewhere stable and configure Git once:
+
+```sh
+git config --global core.hooksPath /path/to/geo-gaussian/.github/hooks
+```
+
+Updates propagate by pulling this repository. A repository-local
+`core.hooksPath` override takes precedence; remove it with
+`git config --local --unset core.hooksPath` when switching to the shared hooks.
+Set `GEO_GAUSSIAN_SKIP_HOOKS=1` to skip once, or `GEO_GAUSSIAN_HOOKS=1` to
+opt a non-geo-gaussian repository in. See [DEVELOPMENT.md](./DEVELOPMENT.md)
+for the full setup and module-list details.
+
 ## 🧩 Related Repositories
 
 - [sdd-template](https://github.com/geo-gaussian/sdd-template) — canonical Spec
