@@ -44,8 +44,12 @@ for the full setup and module-list details.
   Driven Development starter, Spec Kit assets and project templates.
 - [gutenberg](https://github.com/geo-gaussian/gutenberg) — document rendering
   and PDF generation.
-- [panini](https://github.com/geo-gaussian/panini) — British English spelling
-  and prose checks.
+- [panini](https://github.com/geo-gaussian/panini) — spelling, orthography and
+  language correctness.
+- [bjarne](https://github.com/geo-gaussian/bjarne) — code quality, engineering
+  practices and review.
+- [joyce](https://github.com/geo-gaussian/joyce) — prose composition and
+  document style.
 
 ## ✅ Checks
 

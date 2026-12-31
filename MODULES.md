@@ -16,6 +16,25 @@ trees. [`gutenberg`](https://github.com/geo-gaussian/gutenberg) and
 - Keep consumer repositories clean: no copied module code, generated outputs,
   or duplicated tool configuration.
 
+## 🧭 Responsibility Boundaries
+
+Capability modules own distinct domains. A module must not duplicate or compete
+with another module's checks or skills; where domains overlap, it cross-references
+the owning module and keeps its own rules focused.
+
+Current module boundaries are:
+
+- `panini`: spelling, orthography and language correctness.
+- `gutenberg`: document rendering and PDF generation.
+- `bjarne`: code quality, engineering practices and review.
+- `joyce`: prose composition and document style, including headings, tables of
+  contents, diagrams, mathematics, pseudocode and code-block presentation.
+- Sensitive-information and security auditing is a separate capability, not
+  part of Panini, Gutenberg, Bjarne or Joyce.
+
+These boundaries apply to both deterministic checks and agent skills. Record a
+new domain in the module scope before implementation.
+
 ## 🗂️ Repository Shape
 
 A module repository must contain:
@@ -59,6 +78,34 @@ invocation inputs instead of hard-coded repository names or copied files.
 Generated files are not committed to consumer repositories by default.
 Expose them as workflow artefacts, release assets, or similar outputs; allow
 committed output only as an explicit opt-in.
+
+## 🧑‍🏫 Agent Skills
+
+Modules may publish professor-style agent skills that teach consumers how to
+work in the module's domain. Skills provide guidance and prevention; module
+checks and actions provide enforcement and surveillance. A skill must reference
+the module's checks where verification is possible rather than duplicating
+their implementation.
+
+- Keep one canonical source in the owning module and publish it with the module
+  release.
+- Install consumer skills under `.agents/skills/<module>-<skill>/SKILL.md`, the
+  neutral location read by GitHub Copilot, OpenCode and other `SKILL.md`
+  compatible agents.
+- Give each skill a precise `name` and trigger-focused `description`. State its
+  scope, decision rules, concise examples, anti-patterns and boundaries with
+  other modules.
+- Keep skills concise and context-efficient. Put only actionable guidance in
+  `SKILL.md`; keep detailed background in the module documentation.
+- Treat language or style variants as mutually exclusive profiles unless a
+  consumer explicitly declares bilingual or multilingual requirements. A project
+  must select the active profiles rather than loading conflicting skills by
+  default.
+- Record provenance and the module release version in installed skills and
+  manage updates through the module consumption and update-propagation process
+  rather than manual unversioned copies.
+- Do not rely on `.github` community-health inheritance to distribute skills and
+  do not require agents to fetch another repository at runtime.
 
 ## 🎛️ Configuration and Overrides
 
