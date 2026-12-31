@@ -112,10 +112,10 @@ be covered separately by the update-propagation work.
 
 ## 🎫 Tracking
 
-While a module has no independent backlog, its work is tracked in
+Organisation process and cross-repository work is tracked in
 [`sdd-template`](https://github.com/geo-gaussian/sdd-template) under the `SDD`
 ticket namespace and the [SDD Process project](https://github.com/orgs/geo-gaussian/projects/2).
-Module repositories stay lightweight: they do not add `.specify/project.yaml`
-or claim the `SDD` key. Reference the driving `SDD` issue from module pull
-requests. If a module later adopts its own issue flow, allocate a distinct
-ticket key and document it in the module README.
+Capability modules may maintain their own backlog with a distinct ticket key
+and project board, such as `GUT` for Gutenberg or `PAN` for Panini. Do not
+reuse the `SDD` key for module work, and document the chosen key with the
+module's project or README.

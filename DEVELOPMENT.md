@@ -23,25 +23,19 @@ and commit the updated `bun.lock`.
 
 | Command                 | Purpose                                                       |
 | :---------------------- | :------------------------------------------------------------ |
-| `bun run lint`          | Check formatting, code, spelling, and TypeScript types.       |
+| `bun run lint`          | Check formatting, code and TypeScript types.                  |
 | `bun run lint:format`   | Check supported files with the Bun formatter.                 |
 | `bun run lint:code`     | Check JavaScript and TypeScript with the Bun built-in linter. |
-| `bun run lint:spelling` | Check spelling using the repository's cspell configuration.   |
 | `bun run lint:types`    | Type-check TypeScript files included by `tsconfig.json`.      |
 | `bun run format`        | Apply the Bun formatter to supported files.                   |
 | `bun run setup-hooks`   | Install the local pre-commit hook configuration.              |
 | `bun run test`          | Run focused tests with Bun's test runner.                     |
+| `bun run test:coverage` | Run focused tests with coverage.                              |
 
 Run `bun run lint` and `bun run test` before submitting changes. The hook runs
 `bun run lint`. CI runs both on pushes to `main` and version tags, pull
-requests targeting `main`, manual dispatches, and reusable workflow calls. A
-branch protection rule or ruleset must separately require the `lint` check to
-block merges.
-
-`bun run test:coverage` adds coverage to the tests. The existing `bun run build`
-command refers to application entry points and a bundler that are not present.
-Do not treat that command as a passing check or prerequisite until an
-application adds and verifies the necessary files and dependencies.
+requests targeting `main`, manual dispatches, and reusable workflow calls, plus
+the shared Panini spelling workflow.
 
 ## 🗂️ Organisation Policy
 
@@ -72,32 +66,19 @@ the `admin:org` scope (`gh auth refresh -h github.com -s admin:org`).
   creates a repository and applies the defaults immediately.
 - Every command accepts `--policy <path>` to use another policy file.
 
-## 🧭 Spec-Driven Work
+## 🧩 Module and Template Boundaries
 
-For substantial features, create a specification with `/speckit-specify`,
-review it, and proceed through `/speckit-plan`, `/speckit-tasks`, and
-`/speckit-implement`. The bundled workflow also has review gates for the
-specification and plan. Use `/speckit-constitution` to replace the example
-constitution with principles for the project using this template.
-
-The `.specify` directory contains the Spec Kit integration, templates,
-scripts, and workflow; `.github/skills` contains the corresponding skills.
-The managed scripts, templates, Spec Kit workflow, and skills are excluded
-from formatting and spelling checks as configured. Preserve required managed
-filenames, including `workflow.yml`.
-Feature specifications normally live under `specs/` once created.
-
-The managed task template, `/speckit-tasks`, and `/speckit-implement` have a
-local testing adaptation: they call for focused tests for new or changed
-executable behaviour and relevant failure cases, without requiring tests for
-documentation-only changes or mandating test-first development unless the
-constitution or user requires it. Check and reapply this adaptation when
-updating Spec Kit assets.
+- `MODULES.md` defines the shared contract for capability modules such as
+  Gutenberg and Panini.
+- `sdd-template` holds the Spec Kit assets, project templates and starter
+  guidance for derived repositories; do not duplicate them here.
+- Keep this repository focused on organisation defaults, community health
+  files and genuinely org-wide policy.
 
 ## 📝 Style
 
 Follow [CONTRIBUTING.md](./CONTRIBUTING.md) for prose and review conventions.
-The Bun formatter and EditorConfig define the formatting settings. Cspell
-checks British English and excludes the paths listed in its configuration.
-Preserve external identifiers, and keep any necessary spelling exceptions
-narrowly scoped.
+The Bun formatter and EditorConfig define the formatting settings. Spelling
+is checked in CI through the shared Panini workflow using the shared
+organisation baseline. Preserve external identifiers and keep spelling
+exceptions narrowly scoped in a project `cspell.config.yaml` if needed.
