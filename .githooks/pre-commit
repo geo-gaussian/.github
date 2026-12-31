@@ -3,4 +3,4 @@
 set -eu
 
 echo "Running spelling, formatting, and type checks..."
-pnpm run lint
+bun run lint

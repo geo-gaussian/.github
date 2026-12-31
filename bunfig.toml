@@ -1,0 +1,6 @@
+[install]
+ignoreScripts = true
+
+[fmt]
+singleQuote = true
+trailingComma = "all"

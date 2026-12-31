@@ -2,11 +2,11 @@
 
 ## 🧰 Setup
 
-Install Git, Node.js 24 or later, and pnpm 12.21.0. From the repository root:
+Install Git and Bun 1.5.0. From the repository root:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run setup-hooks
+bun install --frozen-lockfile
+bun run setup-hooks
 ```
 
 The second command sets the local Git `core.hooksPath` to `.githooks`,
@@ -14,32 +14,34 @@ replacing any previously configured local hooks path. Run it once per clone.
 The hook checks the working tree, not just staged files, and can be bypassed
 with Git's `--no-verify`. CI provides a separate check.
 
-Both pnpm and npm install lifecycle scripts are disabled in the repository
-configuration. Do not override that protection; run project scripts
-explicitly. Use pnpm to manage dependencies and commit the updated lockfile.
+Dependency lifecycle scripts are disabled by `trustedDependencies: []` in
+`package.json` and `install.ignoreScripts` in `bunfig.toml`. Do not override
+that protection; run project scripts explicitly. Use Bun to manage dependencies
+and commit the updated `bun.lock`.
 
 ## ✅ Checks
 
-| Command                  | Purpose                                                      |
-| :----------------------- | :----------------------------------------------------------- |
-| `pnpm run lint`          | Check formatting, spelling, and TypeScript types.            |
-| `pnpm run lint:format`   | Check supported files with Prettier.                         |
-| `pnpm run lint:spelling` | Check spelling using the repository's cspell configuration.  |
-| `pnpm run lint:types`    | Type-check the TypeScript files included by `tsconfig.json`. |
-| `pnpm run format`        | Apply Prettier to supported files.                           |
-| `pnpm run setup-hooks`   | Install the local pre-commit hook configuration.             |
-| `pnpm test`              | Run focused tests with Node's test runner and `tsx`.         |
+| Command                 | Purpose                                                       |
+| :---------------------- | :------------------------------------------------------------ |
+| `bun run lint`          | Check formatting, code, spelling, and TypeScript types.       |
+| `bun run lint:format`   | Check supported files with the Bun formatter.                 |
+| `bun run lint:code`     | Check JavaScript and TypeScript with the Bun built-in linter. |
+| `bun run lint:spelling` | Check spelling using the repository's cspell configuration.   |
+| `bun run lint:types`    | Type-check TypeScript files included by `tsconfig.json`.      |
+| `bun run format`        | Apply the Bun formatter to supported files.                   |
+| `bun run setup-hooks`   | Install the local pre-commit hook configuration.              |
+| `bun run test`          | Run focused tests with Bun's test runner.                     |
 
-Run `pnpm run lint` and `pnpm test` before submitting changes. The hook runs
-`pnpm run lint`. CI runs both on pushes to `main` and version tags, pull
+Run `bun run lint` and `bun run test` before submitting changes. The hook runs
+`bun run lint`. CI runs both on pushes to `main` and version tags, pull
 requests targeting `main`, manual dispatches, and reusable workflow calls. A
 branch protection rule or ruleset must separately require the `lint` check to
 block merges.
 
-`pnpm run test:coverage` adds coverage to the tests. The existing
-`pnpm run build` command refers to application entry points and a bundler that
-are not present. Do not treat that command as a passing check or prerequisite
-until an application adds and verifies the necessary files and dependencies.
+`bun run test:coverage` adds coverage to the tests. The existing `bun run build`
+command refers to application entry points and a bundler that are not present.
+Do not treat that command as a passing check or prerequisite until an
+application adds and verifies the necessary files and dependencies.
 
 ## 🗂️ Organisation Policy
 
@@ -50,7 +52,7 @@ them to change defaults. Repository defaults also select the pull request title
 and body as the default squash commit title and message, enable Projects,
 Pages and Discussions, and disable wikis. Pages is enabled or disabled through
 the GitHub Pages API using workflow builds. For example, set
-`required-signatures: true` and run `pnpm run policy:ruleset-apply` to require
+`required-signatures: true` and run `bun run policy:ruleset-apply` to require
 signed commits later; raising `required-approving-review-count` above zero
 requires another approver.
 
@@ -58,16 +60,15 @@ These commands call the authenticated `gh` CLI and need repository
 administration permissions. Creating or updating organisation rulesets needs
 the `admin:org` scope (`gh auth refresh -h github.com -s admin:org`).
 
-- `pnpm run policy:ruleset-apply [--dry-run] [--required-approving-review-count <count>] [--required-signatures <true|false>]`
-  creates or updates the `mainline` ruleset. With pnpm 12, pass flags directly
-  without a `--` separator.
-- `pnpm run policy:repo-audit` reports drift across non-archived organisation
+- `bun run policy:ruleset-apply [--dry-run] [--required-approving-review-count <count>] [--required-signatures <true|false>]`
+  creates or updates the `mainline` ruleset.
+- `bun run policy:repo-audit` reports drift across non-archived organisation
   repositories and exits non-zero when drift is found.
-- `pnpm run policy:repo-defaults` applies the defaults to existing non-archived
+- `bun run policy:repo-defaults` applies the defaults to existing non-archived
   organisation repositories with `repo audit --fix`.
-- `pnpm exec tsx scripts/org-policy.ts repo configure <repository> [--dry-run]`
+- `bun scripts/org-policy.ts repo configure <repository> [--dry-run]`
   configures one repository, using either its name or `owner/name`.
-- `pnpm exec tsx scripts/org-policy.ts repo create <name> --visibility <public|private> [--description <text>] [--dry-run]`
+- `bun scripts/org-policy.ts repo create <name> --visibility <public|private> [--description <text>] [--dry-run]`
   creates a repository and applies the defaults immediately.
 - Every command accepts `--policy <path>` to use another policy file.
 
@@ -96,6 +97,7 @@ updating Spec Kit assets.
 ## 📝 Style
 
 Follow [CONTRIBUTING.md](./CONTRIBUTING.md) for prose and review conventions.
-Prettier and EditorConfig define the formatting settings. Cspell checks British
-English and excludes the paths listed in its configuration. Preserve external
-identifiers, and keep any necessary spelling exceptions narrowly scoped.
+The Bun formatter and EditorConfig define the formatting settings. Cspell
+checks British English and excludes the paths listed in its configuration.
+Preserve external identifiers, and keep any necessary spelling exceptions
+narrowly scoped.

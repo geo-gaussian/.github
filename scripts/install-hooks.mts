@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
 execFileSync('git', ['config', '--local', 'core.hooksPath', '.githooks'], {
-  stdio: 'inherit',
+	stdio: 'inherit',
 });
 
 console.log('Git hooks installed from .githooks.');
