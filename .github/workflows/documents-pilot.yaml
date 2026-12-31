@@ -1,0 +1,20 @@
+name: Documents Pilot
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/documents-pilot.yaml'
+      - 'RANDOM.md'
+      - 'styles/**'
+      - 'themes/**'
+  workflow_dispatch:
+
+jobs:
+  documents:
+    uses: geo-gaussian/gutenberg/.github/workflows/print.yaml@v0.1.0
+    with:
+      source: RANDOM.md
+      output: bin/pilot-public
+      theme: themes/espresso-soda-light.json
+      stylesheet: styles/remarkable.css
+      artefact-name: documents-public-pilot
