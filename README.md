@@ -2,6 +2,11 @@
 
 Template for Spec Driven Development (SDD).
 
+## 📄 Document rendering
+
+Document rendering and PDF generation are provided by the
+[Gutenberg](https://github.com/geo-gaussian/gutenberg) module.
+
 ## 🛠️ Development checks
 
 Install Node.js 24 or later and pnpm 12.21.0, then run:
