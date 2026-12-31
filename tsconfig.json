@@ -11,5 +11,5 @@
 		"types": ["bun", "node"],
 		"noEmit": true
 	},
-	"include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.mts", "scripts/**/*.mts", ".github/actions/**/*.mts"]
+	"include": ["tests/**/*.ts", "tests/**/*.mts", "scripts/**/*.mts"]
 }

@@ -1,5 +1,5 @@
 {
-	"name": "sdd-template",
+	"name": "geo-gaussian-github",
 	"version": "0.1.0",
 	"private": true,
 	"type": "commonjs",
@@ -10,14 +10,12 @@
 	"trustedDependencies": [],
 	"scripts": {
 		"setup-hooks": "bun scripts/install-hooks.mts",
-		"lint": "bun run lint:format && bun run lint:code && bun run lint:spelling && bun run lint:types",
+		"lint": "bun run lint:format && bun run lint:code && bun run lint:types",
 		"lint:format": "bun fmt --check \"**/*.{cjs,json,md,mjs,mts,ts,yaml,yml}\"",
 		"lint:code": "bun lint --no-script --max-warnings=0",
-		"lint:spelling": "bun --bun cspell --config cspell.config.yaml --no-progress \"**/*\"",
 		"lint:types": "bun check --no-script",
 		"test": "bun test --timeout=120000",
 		"test:coverage": "bun test --timeout=120000 --coverage",
-		"build": "ncc build src/main.ts --out dist/main && ncc build src/post.ts --out dist/post",
 		"format": "bun fmt \"**/*.{cjs,json,md,mjs,mts,ts,yaml,yml}\"",
 		"policy:ruleset-apply": "bun scripts/org-policy.ts ruleset apply",
 		"policy:repo-audit": "bun scripts/org-policy.ts repo audit",
@@ -27,7 +25,6 @@
 		"@types/bun": "^1.5.0",
 		"@types/node": "^26.6.11",
 		"commander": "^15.1.0",
-		"cspell": "10.5.2",
 		"yaml": "2.9.1"
 	}
 }

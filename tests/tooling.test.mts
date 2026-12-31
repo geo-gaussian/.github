@@ -12,6 +12,7 @@ interface PackageMetadata {
 
 const metadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as PackageMetadata;
 const bunfig = readFileSync(new URL('../bunfig.toml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../.github/workflows/lint.yaml', import.meta.url), 'utf8');
 
 test('disables dependency lifecycle scripts explicitly', () => {
 	assert.deepEqual(metadata.trustedDependencies, []);
@@ -36,4 +37,9 @@ test('uses Bun formatting, type checking and linting', () => {
 	assert.match(metadata.scripts?.format ?? '', /^bun fmt\b/);
 	assert.match(metadata.scripts?.['lint:types'] ?? '', /^bun check --no-script\b/);
 	assert.match(metadata.scripts?.['lint:code'] ?? '', /^bun lint --no-script\b/);
+});
+
+test('uses the pinned Panini spelling workflow', () => {
+	assert.equal(metadata.devDependencies?.cspell, undefined);
+	assert.match(workflow, /uses: geo-gaussian\/panini\/\.github\/workflows\/check-spelling\.yaml@v0\.2\.0/);
 });

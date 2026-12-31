@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement to the template or its workflows
+about: Suggest an improvement to organisation defaults or policy tooling
 title: ''
 labels: ''
 assignees: ''

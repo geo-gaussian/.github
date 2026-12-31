@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with the project
+about: Report a problem with organisation defaults or policy tooling
 title: ''
 labels: ''
 assignees: ''
@@ -20,8 +20,7 @@ assignees: ''
 
 - Version or commit:
 - Operating system:
-- Node.js and pnpm versions, if applicable:
-- Relevant Spec Kit command, if applicable:
+- Bun version:
 
 ## 📋 Logs and additional context
 

@@ -1,6 +1,6 @@
 ---
 name: Troubleshooting
-about: Ask for help diagnosing behaviours
+about: Ask for help diagnosing organisation defaults or policy behaviour
 title: ''
 labels: ''
 assignees: ''
@@ -14,8 +14,7 @@ assignees: ''
 
 - Repository version or commit:
 - Operating system:
-- Node.js and pnpm versions, if applicable:
-- Relevant Spec Kit command, if applicable:
+- Bun version:
 
 ## 📋 Redacted diagnostics
 
