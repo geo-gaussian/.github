@@ -37,6 +37,29 @@ Run `bun run lint` and `bun run test` before submitting changes. The hook runs
 requests targeting `main`, manual dispatches, and reusable workflow calls, plus
 the shared Panini spelling workflow.
 
+## 🪝 Shared Git Hooks
+
+The shared dispatcher at `hooks/pre-commit` runs installed check module CLIs
+from the repository root. Clone this repository somewhere stable and configure
+Git once:
+
+```sh
+git config --global core.hooksPath /path/to/geo-gaussian/.github/hooks
+```
+
+Updates propagate by pulling this repository. Module commands are listed in
+`hooks/modules`; override the list with `GEO_GAUSSIAN_CHECK_MODULES` or point
+to another list with `GEO_GAUSSIAN_MODULES_FILE`. A module is skipped when its
+command is not installed; set `GEO_GAUSSIAN_HOOKS_VERBOSE=1` to report skips.
+
+The dispatcher runs only for repositories whose `origin` remote is under
+`github.com/geo-gaussian/`. Set `GEO_GAUSSIAN_HOOKS=1` to opt in elsewhere and
+`GEO_GAUSSIAN_SKIP_HOOKS=1` to skip a commit. Existing repository-local
+`core.hooksPath` values such as `.githooks` override the global setting; use
+`git config --local --unset core.hooksPath` to inherit the shared dispatcher.
+Check modules are installed separately, for example by running `bun link` in
+the Panini checkout.
+
 ## 🗂️ Organisation Policy
 
 `policy.yaml` is the source of truth for the organisation-wide `mainline`

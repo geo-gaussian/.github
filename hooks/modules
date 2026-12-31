@@ -1,0 +1,2 @@
+# Check modules invoked by the shared pre-commit dispatcher.
+panini

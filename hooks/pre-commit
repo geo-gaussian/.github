@@ -1,0 +1,46 @@
+#!/bin/sh
+
+set -eu
+
+if [ -n "${GEO_GAUSSIAN_SKIP_HOOKS:-}" ]; then
+	exit 0
+fi
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$repo_root"
+
+if [ -z "${GEO_GAUSSIAN_HOOKS:-}" ]; then
+	remote_url=$(git remote get-url origin 2>/dev/null || true)
+	case "$remote_url" in
+	*github.com[:/]geo-gaussian/*) ;;
+	*) exit 0 ;;
+	esac
+fi
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+modules_file=${GEO_GAUSSIAN_MODULES_FILE:-"$script_dir/modules"}
+
+if [ -n "${GEO_GAUSSIAN_CHECK_MODULES:-}" ]; then
+	modules=$GEO_GAUSSIAN_CHECK_MODULES
+elif [ -f "$modules_file" ]; then
+	modules=$(awk '!/^[[:space:]]*($|#)/ { print $1 }' "$modules_file")
+else
+	modules=panini
+fi
+
+set -- $modules
+for module in "$@"; do
+	if ! command -v "$module" >/dev/null 2>&1; then
+		if [ -n "${GEO_GAUSSIAN_HOOKS_VERBOSE:-}" ]; then
+			printf 'Skipping %s: command not found.\n' "$module" >&2
+		fi
+		continue
+	fi
+
+	status=0
+	"$module" check --root "$repo_root" || status=$?
+	if [ "$status" -ne 0 ]; then
+		printf 'git hook: %s check failed with status %s\n' "$module" "$status" >&2
+		exit "$status"
+	fi
+done
