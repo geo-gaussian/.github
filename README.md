@@ -9,17 +9,17 @@ Document rendering and PDF generation are provided by the
 
 ## 🛠️ Development checks
 
-Install Node.js 24 or later and pnpm 12.21.0, then run:
+Install Bun 1.5.0, then run:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run setup-hooks
+bun install --frozen-lockfile
+bun run setup-hooks
 ```
 
 Run the setup command once per clone. It sets Git's local `core.hooksPath` to
 `.githooks`, replacing any existing local hooks path. The pre-commit hook runs
-`pnpm run lint` against the working tree, checking formatting, spelling, and
-types. Run the same command manually to check without committing.
+`bun run lint` against the working tree, checking formatting, spelling, code
+linting, and types. Run the same command manually to check without committing.
 
 GitHub Actions also runs these checks on pushes to `main` and version tags, and
 on pull requests targeting `main`. To require them before merging, configure
