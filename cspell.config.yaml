@@ -23,7 +23,6 @@ ignorePaths:
   - .specify/templates/**
   - .specify/workflows/speckit/**
   - .github/skills/**
-  - themes/**
 
 dictionaryDefinitions:
   - name: project-terms
@@ -67,20 +66,6 @@ overrides:
       - '/actions\/(?:upload|download)-artifact\b/g'
       - '/\btypes:\s*\[(?:[a-z_]+,\s*)*synchronize(?:,\s*[a-z_]+)*\]/g'
       - '/^\s*color\s*:/gm'
-  - filename: scripts/docs.ts
-    ignoreRegExpList:
-      - '/mermaid\.initialize/g'
-      - '/style.color/g'
-      - '/lineNumberPunc/g'
-  - filename: '**/*.{css,scss}'
-    includeRegExpList:
-      - comments
-      - content\s*:\s*['"][^'"]*['"]
-  - filename: RANDOM.md
-    ignoreRegExpList:
-      - '/mathbf|mathrm|mathit|mathbb|mathcal|mathfrak|mathtt|mathscr|mathsf|mathboldsf|mathitsf/g'
-      - '/oiint|vmatrix|pmatrix|bmatrix/g'
-      - '/Ampère|FDTD|Fdtd|Poynting/g'
 # cspell:enable
 
 # cspell:disable

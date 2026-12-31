@@ -1,7 +1,1 @@
-covdata
-ldflags
-katex
-latex
 panini
-shiki
-riscv
