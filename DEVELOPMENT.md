@@ -32,7 +32,9 @@ and commit the updated `bun.lock`.
 | `bun run test`          | Run focused tests with Bun's test runner.                |
 | `bun run test:coverage` | Run focused tests with coverage.                         |
 
-Run `bun run lint` and `bun run test` before submitting changes. The hook runs
+Run `bun run lint` and `bun run test:coverage` before submitting changes; CI
+enforces 100% line and function coverage for owned behavioural code. `bun run
+test` runs the same suite without the coverage gate. The hook runs
 `bun run lint`. CI runs both on pushes to `main` and version tags, pull
 requests targeting `main`, manual dispatches, and reusable workflow calls, plus
 the shared Panini spelling workflow.

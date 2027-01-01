@@ -20,6 +20,6 @@ jobs:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
       - run: bun run lint
-      - run: bun run test
+      - run: bun run test:coverage
   spelling:
     uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.2.0

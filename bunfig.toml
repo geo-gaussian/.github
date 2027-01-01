@@ -4,3 +4,7 @@ ignoreScripts = true
 [fmt]
 singleQuote = true
 trailingComma = "all"
+
+[test]
+root = "./tests"
+coverageThreshold = 1
