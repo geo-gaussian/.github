@@ -98,8 +98,9 @@ the `admin:org` scope (`gh auth refresh -h github.com -s admin:org`).
 
 - `MODULES.md` defines the shared contract for capability modules such as
   Gutenberg and Panini.
-- `sdd-template` holds the Spec Kit assets, project templates and starter
-  guidance for derived repositories; do not duplicate them here.
+- `sdd-template` holds the Spec Kit assets, project templates, starter
+  guidance and update-propagation workflow for derived repositories; do not
+  duplicate them here.
 - Keep this repository focused on organisation defaults, community health
   files and genuinely org-wide policy.
 
