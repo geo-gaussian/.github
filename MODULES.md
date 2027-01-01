@@ -29,8 +29,8 @@ Current module boundaries are:
 - `bjarne`: code quality, engineering practices and review.
 - `joyce`: prose composition and document style, including headings, tables of
   contents, diagrams, mathematics, pseudocode and code-block presentation.
-- Sensitive-information and security auditing is a separate capability, not
-  part of Panini, Gutenberg, Bjarne or Joyce.
+- `tsutomu`: sensitive-information and security auditing, including secret
+  detection, redaction, credential scanning and private-data policy.
 
 These boundaries apply to both deterministic checks and agent skills. Record a
 new domain in the module scope before implementation.
