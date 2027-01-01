@@ -10,6 +10,8 @@ Organisation defaults, shared policy and community health files for the
   own.
 - `CONTRIBUTING.md` and `SECURITY.md` — default community health guidance.
 - `MODULES.md` — shared conventions for capability modules.
+- `QUALITY.md` — organisation-wide quality policy, including 100% coverage of
+  owned behavioural code.
 - `policy.yaml` — source of truth for the organisation `mainline` ruleset and
   default repository settings.
 - `scripts/org-policy/` — automation for applying and auditing `policy.yaml`.
