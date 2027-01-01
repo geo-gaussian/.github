@@ -21,16 +21,16 @@ and commit the updated `bun.lock`.
 
 ## ✅ Checks
 
-| Command                 | Purpose                                                       |
-| :---------------------- | :------------------------------------------------------------ |
-| `bun run lint`          | Check formatting, code and TypeScript types.                  |
-| `bun run lint:format`   | Check supported files with the Bun formatter.                 |
-| `bun run lint:code`     | Check JavaScript and TypeScript with the Bun built-in linter. |
-| `bun run lint:types`    | Type-check TypeScript files included by `tsconfig.json`.      |
-| `bun run format`        | Apply the Bun formatter to supported files.                   |
-| `bun run setup-hooks`   | Install the local pre-commit hook configuration.              |
-| `bun run test`          | Run focused tests with Bun's test runner.                     |
-| `bun run test:coverage` | Run focused tests with coverage.                              |
+| Command                 | Purpose                                                  |
+| :---------------------- | :------------------------------------------------------- |
+| `bun run lint`          | Check formatting, code and TypeScript types.             |
+| `bun run lint:format`   | Check supported files with the Bun formatter.            |
+| `bun run lint:code`     | Check TypeScript with the Bun built-in linter.           |
+| `bun run lint:types`    | Type-check TypeScript files included by `tsconfig.json`. |
+| `bun run format`        | Apply the Bun formatter to supported files.              |
+| `bun run setup-hooks`   | Install the local pre-commit hook configuration.         |
+| `bun run test`          | Run focused tests with Bun's test runner.                |
+| `bun run test:coverage` | Run focused tests with coverage.                         |
 
 Run `bun run lint` and `bun run test` before submitting changes. The hook runs
 `bun run lint`. CI runs both on pushes to `main` and version tags, pull
@@ -48,9 +48,12 @@ git config --global core.hooksPath /path/to/geo-gaussian/.github/hooks
 ```
 
 Updates propagate by pulling this repository. Module commands are listed in
-`hooks/modules`; override the list with `GEO_GAUSSIAN_CHECK_MODULES` or point
-to another list with `GEO_GAUSSIAN_MODULES_FILE`. A module is skipped when its
-command is not installed; set `GEO_GAUSSIAN_HOOKS_VERBOSE=1` to report skips.
+`hooks/modules` as `<module> [command]` lines; the command defaults to `check`.
+Override the list with whitespace-separated `GEO_GAUSSIAN_CHECK_MODULES` entries
+such as `panini` or `bjarne:review`, or point to another list with
+`GEO_GAUSSIAN_MODULES_FILE`. The dispatcher invokes each installed module as
+`<module> <command> --root <repo>`. A module is skipped when its command is not
+installed; set `GEO_GAUSSIAN_HOOKS_VERBOSE=1` to report skips.
 
 The dispatcher runs only for repositories whose `origin` remote is under
 `github.com/geo-gaussian/`. Set `GEO_GAUSSIAN_HOOKS=1` to opt in elsewhere and

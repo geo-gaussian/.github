@@ -20,27 +20,61 @@ fi
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 modules_file=${GEO_GAUSSIAN_MODULES_FILE:-"$script_dir/modules"}
 
-if [ -n "${GEO_GAUSSIAN_CHECK_MODULES:-}" ]; then
-	modules=$GEO_GAUSSIAN_CHECK_MODULES
-elif [ -f "$modules_file" ]; then
-	modules=$(awk '!/^[[:space:]]*($|#)/ { print $1 }' "$modules_file")
-else
-	modules=panini
-fi
-
-set -- $modules
-for module in "$@"; do
+run_module() {
+	module=$1
+	command=$2
 	if ! command -v "$module" >/dev/null 2>&1; then
 		if [ -n "${GEO_GAUSSIAN_HOOKS_VERBOSE:-}" ]; then
 			printf 'Skipping %s: command not found.\n' "$module" >&2
 		fi
-		continue
+		return 0
 	fi
 
 	status=0
-	"$module" check --root "$repo_root" || status=$?
+	"$module" "$command" --root "$repo_root" || status=$?
 	if [ "$status" -ne 0 ]; then
-		printf 'git hook: %s check failed with status %s\n' "$module" "$status" >&2
+		printf 'git hook: %s %s failed with status %s\n' "$module" "$command" "$status" >&2
 		exit "$status"
 	fi
-done
+}
+
+if [ -n "${GEO_GAUSSIAN_CHECK_MODULES:-}" ]; then
+	set -f
+	for entry in $GEO_GAUSSIAN_CHECK_MODULES; do
+		case "$entry" in
+		*:*)
+			module=${entry%%:*}
+			command=${entry#*:}
+			;;
+		*)
+			module=$entry
+			command=check
+			;;
+		esac
+		if [ -z "$module" ] || [ -z "$command" ]; then
+			printf 'git hook: invalid module override entry: %s\n' "$entry" >&2
+			exit 2
+		fi
+		run_module "$module" "$command"
+	done
+	set +f
+elif [ -f "$modules_file" ]; then
+	while read -r module command extra || [ -n "${module:-}" ]; do
+		case "$module" in
+		'' | '#'*) continue ;;
+		esac
+		case "${command:-}" in
+		'' | '#'*) command=check ;;
+		esac
+		case "${extra:-}" in
+		'' | '#'*) ;;
+		*)
+			printf 'git hook: invalid modules entry for %s in %s\n' "$module" "$modules_file" >&2
+			exit 2
+			;;
+		esac
+		run_module "$module" "$command"
+	done <"$modules_file"
+else
+	run_module panini check
+fi
