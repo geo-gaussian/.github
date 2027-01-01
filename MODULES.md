@@ -185,8 +185,10 @@ metadata:
 - `description` MUST begin with a clear trigger such as "Use when..." and state
   the domain and scope.
 - `metadata.module` is the owning module name; `metadata.module-version` is the
-  exact immutable release tag the skill was installed from; `metadata.source`
-  is the repository-relative source path in that release.
+  exact immutable release tag the skill was installed from, or `unreleased`
+  for canonical source and staged migration copies before the owning repository
+  has its first release; replace `unreleased` with the exact tag in the release
+  change. `metadata.source` is the repository-relative source path.
 - `metadata.profile` is optional and identifies a language, stack or style
   profile when skills are mutually exclusive. Profile variants are selected
   explicitly by the consumer.
