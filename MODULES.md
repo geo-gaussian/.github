@@ -77,7 +77,7 @@ Every module provides:
   the module name, canonical actions, any optional workflow entry points and the
   local command name. Declarative consumer declarations and validation are
   documented in
-  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
+  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/maintainers/MODULE-CONSUMPTION.md).
 
 Keep one implementation behind all entry points. The local path must not
 require consumers to copy module scripts or configuration. Public modules must
@@ -250,10 +250,10 @@ Installation, updates and drift checks are reviewable repository changes:
   module instead.
 - Local update propagation for module pins, installed skills and managed
   template files is documented in
-  [sdd-template UPDATE-PROPAGATION.md](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md).
+  [sdd-template UPDATE-PROPAGATION.md](https://github.com/geo-gaussian/sdd-template/blob/main/maintainers/UPDATE-PROPAGATION.md).
   Declarative module declarations, the `module.yaml` contract, workflow drift
   validation and local-command expectations are documented in
-  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
+  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/maintainers/MODULE-CONSUMPTION.md).
 - Gutenberg skills remain deferred until a suitable teaching model is defined.
 
 ## 🎛️ Configuration and Overrides
@@ -297,11 +297,11 @@ versions in `project.yaml`; declared versions drive pin and skill reconciliation
 and are validated against each module's `module.yaml` at the tagged release.
 Upgrading or rolling back a declared module is a deliberate edit to its
 `project.yaml` version followed by the
-[update-propagation workflow](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md);
+[update-propagation workflow](https://github.com/geo-gaussian/sdd-template/blob/main/maintainers/UPDATE-PROPAGATION.md);
 undeclared modules use the latest stable tag, with explicit `--module
 <name>=<tag>` selection for pre-release tags or one-off rollbacks. Managed
 configuration and local command expectations are described in
-[MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
+[MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/maintainers/MODULE-CONSUMPTION.md).
 
 ## 🧭 Organisation Integration
 
