@@ -39,7 +39,7 @@ test('uses Bun formatting, type checking and linting', () => {
 	assert.match(metadata.scripts?.['lint:code'] ?? '', /^bun lint --no-script\b/);
 });
 
-test('uses the pinned Panini spelling workflow', () => {
+test('uses the pinned Panini spelling action', () => {
 	assert.equal(metadata.devDependencies?.cspell, undefined);
-	assert.match(workflow, /uses: geo-gaussian\/panini\/\.github\/workflows\/check-spelling\.yaml@v0\.2\.0/);
+	assert.match(workflow, /uses: geo-gaussian\/panini\/actions\/spell-check@v0\.5\.0/);
 });
