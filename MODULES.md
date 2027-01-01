@@ -244,8 +244,10 @@ Installation, updates and drift checks are reviewable repository changes:
 - Local update propagation for module pins, installed skills and managed
   template files is documented in
   [sdd-template UPDATE-PROPAGATION.md](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md).
-  [SDD-026](https://github.com/geo-gaussian/sdd-template/issues/26) defines
-  declarative module consumption wiring.
+  Declarative module consumption through `project.yaml` and per-module
+  manifests is intentionally deferred; the decision and revisit triggers are
+  documented in
+  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
 - Gutenberg skills remain deferred until a suitable teaching model is defined.
 
 ## 🎛️ Configuration and Overrides
