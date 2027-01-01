@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -8,6 +11,7 @@ import {
 	applyRulesetCommand,
 	auditRepositoriesCommand,
 	configureRepositoryCommand,
+	consoleIO,
 	createRepositoryCommand,
 	parseRepositoryName,
 	type CommandIO,
@@ -248,6 +252,36 @@ describe('policy parsing and translation', () => {
 				),
 			/must be one of/,
 		);
+		assert.throws(
+			() => validatePolicy(withPolicy(content.replace("include: ['~ALL']", 'include: []'))),
+			/at least one pattern/,
+		);
+		assert.throws(
+			() => validatePolicy(withPolicy(content.replace('allowed-merge-methods: [squash]', 'allowed-merge-methods: []'))),
+			/at least one merge method/,
+		);
+		assert.throws(
+			() =>
+				validatePolicy(
+					withPolicy(content.replace('allowed-merge-methods: [squash]', 'allowed-merge-methods: [squash, squash]')),
+				),
+			/must not contain duplicates/,
+		);
+		assert.throws(
+			() => validatePolicy(withPolicy(content.replace('organisation: geo-gaussian', 'organisation: geo_gaussian'))),
+			/valid GitHub organisation login/,
+		);
+	});
+
+	it('rejects malformed policy YAML files', async () => {
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'org-policy-'));
+		try {
+			const invalid = path.join(tempDir, 'policy.yaml');
+			await writeFile(invalid, 'organisation: [unclosed\n');
+			assert.throws(() => loadPolicy(invalid), /Invalid policy YAML/);
+		} finally {
+			await rm(tempDir, { recursive: true, force: true });
+		}
 	});
 });
 
@@ -326,6 +360,15 @@ describe('ruleset comparison', () => {
 			),
 			true,
 		);
+	});
+});
+
+describe('ruleset malformed shapes', () => {
+	it('detects non-array rules and non-object structures', () => {
+		const desired = rulesetApiPayload(basePolicy.ruleset);
+		assert.equal(rulesetsDiffer({ ...desired, rules: null }, desired), true);
+		assert.equal(rulesetsDiffer({ ...desired, conditions: null }, desired), true);
+		assert.equal(rulesetsDiffer({ ...desired, bypass_actors: null }, desired), true);
 	});
 });
 
@@ -509,6 +552,48 @@ describe('CLI commands', () => {
 		const { io, logs } = createIO();
 		assert.equal(auditRepositoriesCommand(client, basePolicy, {}, io), 0);
 		assert.match(logs.join('\n'), /No drift detected/);
+	});
+
+	it('rejects invalid repository names', () => {
+		const client = new FakeClient();
+		const { io } = createIO();
+		assert.throws(
+			() => createRepositoryCommand(client, basePolicy, 'bad name', { visibility: 'public' }, io),
+			/Invalid repository name/,
+		);
+	});
+
+	it('reports repository audit failures', () => {
+		const client = new FakeClient();
+		client.setRepository('broken');
+		client.getRepository = () => {
+			throw 'audit failure';
+		};
+		const { io, errors } = createIO();
+		assert.equal(auditRepositoriesCommand(client, basePolicy, {}, io), 1);
+		assert.match(errors.join('\n'), /Audit failed for 1 repository/);
+	});
+});
+
+describe('console IO', () => {
+	it('writes through console log and error', () => {
+		const originalLog = console.log;
+		const originalError = console.error;
+		const output: string[] = [];
+		console.log = ((...args: unknown[]) => {
+			output.push(String(args[0]));
+		}) as typeof console.log;
+		console.error = ((...args: unknown[]) => {
+			output.push(String(args[0]));
+		}) as typeof console.error;
+		try {
+			consoleIO.log('hello');
+			consoleIO.error('problem');
+			assert.deepEqual(output, ['hello', 'problem']);
+		} finally {
+			console.log = originalLog;
+			console.error = originalError;
+		}
 	});
 });
 
