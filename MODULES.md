@@ -230,7 +230,9 @@ Installation, updates and drift checks are reviewable repository changes:
   provenance metadata. Do not self-update skills at agent runtime.
 - A consumer update changes the module pin intentionally, replaces the
   installed skill directory from the new immutable tag and records the new
-  `metadata.module-version` in the same reviewed change.
+  `metadata.module-version` in the same reviewed change. The `sdd-template`
+  `bun run sync:consumer` command automates this check while preserving local
+  edits.
 - Validation for consumer installations checks that the directory name matches
   `metadata.name`, required provenance fields are present,
   `metadata.module-version` matches the consumer's declared module pin, the
@@ -239,11 +241,11 @@ Installation, updates and drift checks are reviewable repository changes:
 - Drift or local edits to an installed skill fail validation unless the consumer
   makes an explicit, reviewed ejection; fixes should be proposed to the owning
   module instead.
-- [SDD-018](https://github.com/geo-gaussian/sdd-template/issues/18) defines
-  update propagation and
+- Local update propagation for module pins, installed skills and managed
+  template files is documented in
+  [sdd-template UPDATE-PROPAGATION.md](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md).
   [SDD-026](https://github.com/geo-gaussian/sdd-template/issues/26) defines
-  declarative module consumption wiring. Until those mechanisms are
-  implemented, the reviewed copy process above is the supported manual path.
+  declarative module consumption wiring.
 - Gutenberg skills remain deferred until a suitable teaching model is defined.
 
 ## 🎛️ Configuration and Overrides
@@ -283,8 +285,11 @@ own checks pass.
 
 Consumers pin an exact release tag in workflow references, for example
 `@v1.2.3`; never use branches or `main`. Upgrading a module is a deliberate
-change in a consumer pull request. The process for proposing those updates will
-be covered separately by the update-propagation work.
+change in a consumer pull request. Use the
+[update-propagation workflow](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md)
+to check the latest stable tags, update workflow pins and installed skills, and
+preserve local overrides; select pre-release tags or rollbacks explicitly with
+`--module <name>=<tag>`.
 
 ## 🧭 Organisation Integration
 
