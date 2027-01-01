@@ -100,7 +100,7 @@ referenced with the complete path and an exact immutable release tag:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: geo-gaussian/panini/actions/spell-check@v0.4.0
+- uses: geo-gaussian/panini/actions/spell-check@v0.5.0
   with:
     root: .
 ```

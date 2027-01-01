@@ -16,7 +16,7 @@ Organisation defaults, shared policy and community health files for the
   default repository settings.
 - `scripts/org-policy/` — automation for applying and auditing `policy.yaml`.
 - `.github/workflows/lint.yaml` — repository checks, including the shared
-  Panini spelling workflow.
+  Panini spelling action.
 - `DEVELOPMENT.md` — local setup, checks, policy commands and maintenance.
 
 The organisation does not store application templates or module
@@ -66,5 +66,5 @@ bun run lint
 bun run test
 ```
 
-The GitHub Actions workflow runs the same checks and the Panini reusable
-spelling workflow.
+The GitHub Actions workflow runs the same checks and the Panini spelling
+action.

@@ -37,7 +37,7 @@ enforces 100% line and function coverage for owned behavioural code. `bun run
 test` runs the same suite without the coverage gate. The hook runs
 `bun run lint`. CI runs both on pushes to `main` and version tags, pull
 requests targeting `main`, manual dispatches, and reusable workflow calls, plus
-the shared Panini spelling workflow.
+the shared Panini spelling action.
 
 ## 🪝 Shared Git Hooks
 
@@ -110,4 +110,4 @@ Follow [CONTRIBUTING.md](./CONTRIBUTING.md) for prose and review conventions.
 The Bun formatter and EditorConfig define the formatting settings. Spelling
 is checked in CI through the shared Panini workflow using the shared
 organisation baseline. Preserve external identifiers and keep spelling
-exceptions narrowly scoped in a project `cspell.config.yaml` if needed.
+exceptions narrowly scoped in a project `panini.yaml` if needed.
