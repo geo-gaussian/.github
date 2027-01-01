@@ -51,22 +51,28 @@ A module repository must contain:
 Module repositories are public by default so both public and private consumers
 can use them. Do not place secrets, private data, or consumer-specific
 configuration in a public module. Implementation and fixtures may be organised
-however suits the tool; callable GitHub Actions entry points live under
-`.github/workflows/` or in a documented `action.yml`.
+however suits the tool; step-level composite actions live under
+`actions/<action-name>/action.yml` and job-level reusable workflows live under
+`.github/workflows/`.
 
 ## 🔌 Consumer Entry Points
 
 Every module provides:
 
-- **A CI entry point**: a reusable workflow or composite action that consumers
-  reference in a workflow job.
-- **A local entry point**: a command or tool invocation that uses the same
+- **A step-level composite action (preferred):** `actions/<action-name>/action.yml`,
+  referenced as `geo-gaussian/<module>/actions/<action-name>@<release-tag>`
+  from a workflow step.
+- **A job-level reusable workflow (compatibility):** `.github/workflows/<name>.yaml`,
+  referenced with `uses:` at job level when a dedicated job is still needed.
+- **A local entry point:** a command or tool invocation that uses the same
   implementation with consistent exit codes and outputs.
-- **A check CLI convention**: check modules expose `<module> check --root <repo>`,
-  returning zero on success and a non-zero status on failure. The shared Git
-  hook dispatcher calls this form for each installed check module.
+- **A check CLI convention:** check modules expose `<module> <command> --root <repo>`
+  with a documented command such as `panini check` or `bjarne review`, returning
+  zero on success and a non-zero status on failure. The shared Git hook
+  dispatcher reads each module's command from its modules list, defaulting to
+  `check`.
 
-Keep one implementation behind both entry points. The local path must not
+Keep one implementation behind all entry points. The local path must not
 require consumers to copy module scripts or configuration. Public modules must
 interact correctly with both public and private consumer repositories; document
 any permission, secret, or artefact-access constraints.
@@ -78,6 +84,57 @@ invocation inputs instead of hard-coded repository names or copied files.
 Generated files are not committed to consumer repositories by default.
 Expose them as workflow artefacts, release assets, or similar outputs; allow
 committed output only as an explicit opt-in.
+
+### 🧩 Composite actions
+
+Composite actions are the primary step-level interface. They live at
+`actions/<action-name>/action.yml` in the owning module repository and are
+referenced with the complete path and an exact immutable release tag:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: geo-gaussian/panini/actions/spell-check@v0.4.0
+  with:
+    root: .
+```
+
+Rules:
+
+- Callers MUST check out the consumer repository before invoking an action.
+  Composite actions run in the caller workspace and cannot assume a checkout
+  has already happened.
+- The action owns its module runtime and dependency setup. It locates its
+  module implementation through `github.action_path` and installs pinned
+  dependencies from the module release; it MUST NOT require the consumer to
+  check out the module or install its tooling.
+- Use kebab-case input and output names. Map inputs through environment
+  variables or arguments and never interpolate untrusted values directly into
+  shell commands. Document defaults, required inputs, outputs, checkout and
+  working-directory expectations and failure behaviour in the module README
+  and `action.yml`.
+- Follow standalone program and automation-command rules: action steps use
+  single command invocations or standalone scripts with no multiline embedded
+  programs.
+- Actions are read-only unless an input explicitly requests output. Expose
+  generated files as artefacts or clearly documented outputs.
+- Pin module references to exact release tags; never use branches or `main`.
+- Every action has a local validation path in module tests or a validation
+  command. It parses the action manifest, checks its inputs and steps, and
+  exercises the command path with representative success and failure cases in
+  module CI before release.
+
+### 🔁 Reusable workflow compatibility
+
+Reusable workflows remain supported as job-level compatibility entry points,
+especially where a job needs its own matrix, permissions, secrets or artefact
+handling. They share the same module CLI implementation as composite actions
+and remain pinned to exact release tags.
+
+When a module adds a composite action, its documentation records how a
+consumer moves from the job-level workflow to a step-level action: check out
+the repository, replace the job-level `uses:` with the action step and update
+the module pin deliberately. Consumer rollout is tracked separately; new
+step-level consumers should prefer the action.
 
 ## 🧑‍🏫 Agent Skills
 

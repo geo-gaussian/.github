@@ -25,7 +25,8 @@ implementations here. Those live in the repositories that own them.
 ## 🪝 Shared Git Hooks
 
 The shared pre-commit dispatcher lives at `hooks/pre-commit` and runs each
-installed check module CLI with `<module> check --root <repo>`.
+installed check module CLI with `<module> <command> --root <repo>`, using the
+command declared in `hooks/modules` and defaulting to `check`.
 
 Clone this repository somewhere stable and configure Git once:
 

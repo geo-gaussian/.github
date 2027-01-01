@@ -1,2 +1,4 @@
 # Check modules invoked by the shared pre-commit dispatcher.
+# Format: <module> [command] (command defaults to check).
 panini
+# bjarne review

@@ -82,6 +82,48 @@ test('runs installed modules from the repository root', async () => {
 	});
 });
 
+test('runs module-specific commands from the environment override', async () => {
+	await withPilot('https://github.com/geo-gaussian/sample.git', async ({ repoDir, binDir, marker }) => {
+		await writeFakeModule(binDir, 'bjarne');
+		const result = runHook(repoDir, binDir, marker, {
+			GEO_GAUSSIAN_CHECK_MODULES: 'bjarne:review',
+		});
+		assert.equal(result.status, 0, result.stderr);
+		const recorded = await readFile(marker, 'utf8');
+		assert.equal(recorded.trim(), `review --root ${await realpath(repoDir)}`);
+	});
+});
+
+test('uses the command declared in the modules file', async () => {
+	await withPilot('https://github.com/geo-gaussian/sample.git', async ({ repoDir, binDir, marker }) => {
+		await writeFakeModule(binDir, 'bjarne');
+		const modulesFile = path.join(repoDir, 'modules');
+		await writeFile(modulesFile, '# modules\nbjarne review\n');
+		const result = runHook(repoDir, binDir, marker, {
+			GEO_GAUSSIAN_CHECK_MODULES: '',
+			GEO_GAUSSIAN_MODULES_FILE: modulesFile,
+		});
+		assert.equal(result.status, 0, result.stderr);
+		const recorded = await readFile(marker, 'utf8');
+		assert.equal(recorded.trim(), `review --root ${await realpath(repoDir)}`);
+	});
+});
+
+test('defaults the modules file command to check', async () => {
+	await withPilot('https://github.com/geo-gaussian/sample.git', async ({ repoDir, binDir, marker }) => {
+		await writeFakeModule(binDir, 'panini');
+		const modulesFile = path.join(repoDir, 'modules');
+		await writeFile(modulesFile, 'panini\n');
+		const result = runHook(repoDir, binDir, marker, {
+			GEO_GAUSSIAN_CHECK_MODULES: '',
+			GEO_GAUSSIAN_MODULES_FILE: modulesFile,
+		});
+		assert.equal(result.status, 0, result.stderr);
+		const recorded = await readFile(marker, 'utf8');
+		assert.equal(recorded.trim(), `check --root ${await realpath(repoDir)}`);
+	});
+});
+
 test('skips missing modules and propagates failure status', async () => {
 	await withPilot('https://github.com/geo-gaussian/sample.git', async ({ repoDir, binDir, marker }) => {
 		const missing = runHook(repoDir, binDir, marker);
