@@ -62,8 +62,10 @@ Every module provides:
 - **A step-level composite action (preferred):** `actions/<action-name>/action.yml`,
   referenced as `geo-gaussian/<module>/actions/<action-name>@<release-tag>`
   from a workflow step.
-- **A job-level reusable workflow (compatibility):** `.github/workflows/<name>.yaml`,
-  referenced with `uses:` at job level when a dedicated job is still needed.
+- **An optional job-level reusable workflow (compatibility):** `.github/workflows/<name>.yaml`,
+  referenced with `uses:` at job level only when a dedicated job genuinely needs
+  its own matrix, permissions, secrets or artefact handling. Do not publish a
+  workflow that merely duplicates a composite action.
 - **A local entry point:** a command or tool invocation that uses the same
   implementation with consistent exit codes and outputs.
 - **A check CLI convention:** check modules expose `<module> <command> --root <repo>`
@@ -71,6 +73,11 @@ Every module provides:
   zero on success and a non-zero status on failure. The shared Git hook
   dispatcher reads each module's command from its modules list, defaulting to
   `check`.
+- **A machine-readable manifest:** `module.yaml` at each release tag declares
+  the module name, canonical actions, any optional workflow entry points and the
+  local command name. Declarative consumer declarations and validation are
+  documented in
+  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
 
 Keep one implementation behind all entry points. The local path must not
 require consumers to copy module scripts or configuration. Public modules must
@@ -244,8 +251,9 @@ Installation, updates and drift checks are reviewable repository changes:
 - Local update propagation for module pins, installed skills and managed
   template files is documented in
   [sdd-template UPDATE-PROPAGATION.md](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md).
-  [SDD-026](https://github.com/geo-gaussian/sdd-template/issues/26) defines
-  declarative module consumption wiring.
+  Declarative module declarations, the `module.yaml` contract, workflow drift
+  validation and local-command expectations are documented in
+  [sdd-template MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
 - Gutenberg skills remain deferred until a suitable teaching model is defined.
 
 ## 🎛️ Configuration and Overrides
@@ -284,12 +292,16 @@ breaking changes, and any new overrides. A module is released only after its
 own checks pass.
 
 Consumers pin an exact release tag in workflow references, for example
-`@v1.2.3`; never use branches or `main`. Upgrading a module is a deliberate
-change in a consumer pull request. Use the
-[update-propagation workflow](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md)
-to check the latest stable tags, update workflow pins and installed skills, and
-preserve local overrides; select pre-release tags or rollbacks explicitly with
-`--module <name>=<tag>`.
+`@v1.2.3`; never use branches or `main`. Consumers may declare modules and exact
+versions in `project.yaml`; declared versions drive pin and skill reconciliation
+and are validated against each module's `module.yaml` at the tagged release.
+Upgrading or rolling back a declared module is a deliberate edit to its
+`project.yaml` version followed by the
+[update-propagation workflow](https://github.com/geo-gaussian/sdd-template/blob/main/UPDATE-PROPAGATION.md);
+undeclared modules use the latest stable tag, with explicit `--module
+<name>=<tag>` selection for pre-release tags or one-off rollbacks. Managed
+configuration and local command expectations are described in
+[MODULE-CONSUMPTION.md](https://github.com/geo-gaussian/sdd-template/blob/main/MODULE-CONSUMPTION.md).
 
 ## 🧭 Organisation Integration
 
