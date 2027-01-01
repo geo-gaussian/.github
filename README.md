@@ -53,6 +53,8 @@ for the full setup and module-list details.
   practices and review.
 - [joyce](https://github.com/geo-gaussian/joyce) — prose composition and
   document style.
+- [tsutomu](https://github.com/geo-gaussian/tsutomu) — sensitive-information
+  and security auditing.
 
 ## ✅ Checks
 
