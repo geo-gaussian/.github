@@ -139,30 +139,110 @@ step-level consumers should prefer the action.
 ## 🧑‍🏫 Agent Skills
 
 Modules may publish professor-style agent skills that teach consumers how to
-work in the module's domain. Skills provide guidance and prevention; module
-checks and actions provide enforcement and surveillance. A skill must reference
-the module's checks where verification is possible rather than duplicating
-their implementation.
+work in the module's domain. A module acts as a professor: it carries reusable
+expertise that raises quality and consistency across consumer projects rather
+than merely documenting how to call its checks. Module checks and actions
+enforce deterministic rules and provide surveillance; skills guide and prevent
+problems through good practice. A skill must reference the module's checks,
+action, CLI or configuration where verification is possible rather than
+duplicating their implementation.
 
-- Keep one canonical source in the owning module and publish it with the module
-  release.
-- Install consumer skills under `.agents/skills/<module>-<skill>/SKILL.md`, the
-  neutral location read by GitHub Copilot, OpenCode and other `SKILL.md`
-  compatible agents.
-- Give each skill a precise `name` and trigger-focused `description`. State its
-  scope, decision rules, concise examples, anti-patterns and boundaries with
-  other modules.
-- Keep skills concise and context-efficient. Put only actionable guidance in
-  `SKILL.md`; keep detailed background in the module documentation.
-- Treat language or style variants as mutually exclusive profiles unless a
-  consumer explicitly declares bilingual or multilingual requirements. A project
-  must select the active profiles rather than loading conflicting skills by
-  default.
-- Record provenance and the module release version in installed skills and
-  manage updates through the module consumption and update-propagation process
-  rather than manual unversioned copies.
-- Do not rely on `.github` community-health inheritance to distribute skills and
-  do not require agents to fetch another repository at runtime.
+### 🗂️ Source and installation layout
+
+- Keep one canonical source in the owning module under
+  `skills/<skill-name>/SKILL.md`, with optional supporting files in the same
+  directory. Do not publish generated or copied skill trees.
+- Use a globally unique lowercase kebab-case skill identity
+  `<module>-<skill-name>`; it is the frontmatter `name` and the consumer
+  directory name.
+- Install consumer skills at `.agents/skills/<module>-<skill-name>/`, preserving
+  `SKILL.md` and supporting files unchanged. `.agents/skills/` is the neutral
+  location read by GitHub Copilot, OpenCode and other `SKILL.md`-compatible
+  agents.
+- Document published skills, source paths, installation layout and profile
+  selection rules in the module README.
+- Never rely on `.github` community-health inheritance to distribute skills and
+  never require agents to fetch another repository at runtime.
+
+### 🏷️ Metadata, provenance and versioning
+
+Every published `SKILL.md` uses frontmatter with the standard `name` and
+trigger-focused `description` fields plus module provenance:
+
+```yaml
+---
+name: panini-british-english
+description: Use when writing or reviewing British English prose in geo-gaussian repositories.
+metadata:
+  module: panini
+  module-version: v0.4.0
+  source: skills/british-english/SKILL.md
+  profile: british-english
+---
+```
+
+- `name` MUST match `<module>-<skill-name>` and the consumer directory name.
+- `description` MUST begin with a clear trigger such as "Use when..." and state
+  the domain and scope.
+- `metadata.module` is the owning module name; `metadata.module-version` is the
+  exact immutable release tag the skill was installed from; `metadata.source`
+  is the repository-relative source path in that release.
+- `metadata.profile` is optional and identifies a language, stack or style
+  profile when skills are mutually exclusive. Profile variants are selected
+  explicitly by the consumer.
+- Skills are versioned and released with the owning module. A skill change is
+  published in a module release with release-note and migration notes where
+  selection or behaviour changes; installed provenance records the exact release.
+- Installed skills are managed copies, not forks. Do not hand-edit them in
+  consumers; propose changes upstream or record an explicit ejection.
+
+### ✍️ Authoring and selection rules
+
+- Keep `SKILL.md` concise and context-efficient: triggers, scope, decision
+  rules, short examples, anti-patterns and boundary notes belong there;
+  detailed background, policies and reference material belong in module
+  documentation.
+- Teach both good practice and the module's own configuration, CLI and action
+  entry points. Name the relevant configuration files, local command and
+  CLI/action entry point, and link to the module README for details rather than
+  repeating them.
+- State the boundary with other modules and cross-reference them instead of
+  duplicating their guidance or checks.
+- Keep language, stack and style variants as separate mutually exclusive
+  profiles. A consumer installs at most one active profile per domain unless it
+  explicitly declares bilingual or multilingual requirements and requests the
+  corresponding set.
+- Never include secrets, private data or consumer-specific vocabulary in a
+  public module skill; project-specific exceptions belong in consumer
+  configuration.
+- Use short, syntax-highlighted examples and preserve external identifiers and
+  commands exactly. Prefer imperative, testable guidance over general essays.
+
+### 🔄 Installation, updates and drift
+
+Installation, updates and drift checks are reviewable repository changes:
+
+- A consumer installs a skill in a pull request by copying the canonical
+  directory from the pinned module release into
+  `.agents/skills/<module>-<skill-name>/` without edits and commits it with its
+  provenance metadata. Do not self-update skills at agent runtime.
+- A consumer update changes the module pin intentionally, replaces the
+  installed skill directory from the new immutable tag and records the new
+  `metadata.module-version` in the same reviewed change.
+- Validation for consumer installations checks that the directory name matches
+  `metadata.name`, required provenance fields are present,
+  `metadata.module-version` matches the consumer's declared module pin, the
+  installed files match the canonical module source at that tag and selected
+  profiles do not conflict.
+- Drift or local edits to an installed skill fail validation unless the consumer
+  makes an explicit, reviewed ejection; fixes should be proposed to the owning
+  module instead.
+- [SDD-018](https://github.com/geo-gaussian/sdd-template/issues/18) defines
+  update propagation and
+  [SDD-026](https://github.com/geo-gaussian/sdd-template/issues/26) defines
+  declarative module consumption wiring. Until those mechanisms are
+  implemented, the reviewed copy process above is the supported manual path.
+- Gutenberg skills remain deferred until a suitable teaching model is defined.
 
 ## 🎛️ Configuration and Overrides
 
