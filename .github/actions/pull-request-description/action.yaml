@@ -1,0 +1,34 @@
+name: Pull request description
+description: Validate pull request titles, tracking lines, sections and ticket references.
+inputs:
+  title:
+    description: Pull request title.
+    required: true
+  body:
+    description: Pull request body.
+    required: false
+    default: ''
+  author:
+    description: Pull request author login.
+    required: false
+    default: ''
+  is-draft:
+    description: Whether the pull request is a draft.
+    required: false
+    default: 'false'
+  action:
+    description: Pull request event action.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Validate pull request description
+      shell: sh
+      env:
+        PR_TITLE: ${{ inputs.title }}
+        PR_BODY: ${{ inputs.body }}
+        PR_AUTHOR: ${{ inputs.author }}
+        PR_IS_DRAFT: ${{ inputs.is-draft }}
+        PR_ACTION: ${{ inputs.action }}
+      run: sh "${{ github.action_path }}/pull-request-description.sh"

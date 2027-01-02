@@ -1,0 +1,271 @@
+defaults:
+  title: 'ABC-123: Adding the quality gate'
+  project: 'ABC'
+  author: 'contributor'
+  is-draft: 'true'
+  action: 'opened'
+  body:
+    summary: 'Adds the shared pull request quality gate.'
+    tracking: |-
+      Task: T001
+      Requirements: FR-1
+    testing: '- [x] Lint checks passed'
+    evidence: |-
+      ## 🖼️ Captured evidence
+
+      Captured evidence: none (documentation-only)
+    impact: ''
+    references: |-
+      ## 🔗 References
+
+      Closes #123
+
+cases:
+  - name: accepts a valid local-ticket description with optional sections omitted
+    body:
+      summary: 'Updates the shared workflow.'
+      tracking: |-
+        Task: none (documentation-only)
+        Requirements: none (documentation-only)
+      evidence: 'Captured evidence: none (documentation-only)'
+      references: |-
+        ## 🔗 References
+
+        Closes #123
+
+  - name: accepts local shorthand when the project key is absent
+    project: null
+
+  - name: accepts local shorthand when the project key is placeholder
+    project: 'CHANGE-ME'
+
+  - name: accepts external ticket titles with qualified references
+    title: 'SDD-051: Propagating the shared change'
+    project: 'HP'
+    body:
+      references: |-
+        ## 🔗 References
+
+        Refs geo-gaussian/sdd-template#51
+
+  - name: accepts external ticket titles with keyed references
+    title: 'SDD-051: Propagating the shared change'
+    project: 'HP'
+    body:
+      references: |-
+        ## 🔗 References
+
+        Closes SDD-051
+
+  - name: accepts external ticket titles with issue URLs
+    title: 'SDD-051: Propagating the shared change'
+    project: 'HP'
+    body:
+      references: |-
+        ## 🔗 References
+
+        Part of https://github.com/geo-gaussian/sdd-template/issues/51
+
+  - name: rejects bare local shorthand for an external ticket title
+    expect: fail
+    error: 'body must reference SDD-051'
+    title: 'SDD-051: Propagating the shared change'
+    project: 'HP'
+    body:
+      references: |-
+        ## 🔗 References
+
+        Closes #51
+
+  - name: rejects two-digit ticket numbers
+    expect: fail
+    error: 'pull request title must start'
+    title: 'ABC-12: Short'
+
+  - name: rejects lowercase ticket keys
+    expect: fail
+    error: 'pull request title must start'
+    title: 'abc-123: Lowercase'
+
+  - name: rejects titles without a phrase separator
+    expect: fail
+    error: 'pull request title must start'
+    title: 'ABC-123'
+
+  - name: rejects empty title phrases
+    expect: fail
+    error: 'pull request title must start'
+    title: 'ABC-123: '
+
+  - name: rejects zero issue numbers
+    expect: fail
+    error: 'pull request title must start'
+    title: 'ABC-000: Zero'
+
+  - name: accepts a filled Impact and Documentation section
+    body:
+      impact: |-
+        ## 📋 Impact and Documentation
+
+        Behaviour is unchanged.
+
+  - name: rejects an empty Impact and Documentation section
+    expect: fail
+    error: 'Impact and Documentation must not be empty'
+    body:
+      impact: '## 📋 Impact and Documentation'
+
+  - name: rejects an empty References section
+    expect: fail
+    error: 'References must not be empty'
+    body:
+      tracking: |-
+        Task: T001
+        Requirements: FR-1
+        Closes #123
+      references: '## 🔗 References'
+
+  - name: accepts related reference links
+    body:
+      references: |-
+        ## 🔗 References
+
+        Closes #123
+        - Related pull request: https://github.com/geo-gaussian/.github/pull/27
+
+  - name: rejects a missing captured evidence declaration
+    expect: fail
+    error: "provide '## 🖼️ Captured evidence' content"
+    body:
+      evidence: ''
+
+  - name: rejects an empty Captured evidence heading
+    expect: fail
+    error: 'Captured evidence must not be empty'
+    body:
+      evidence: '## 🖼️ Captured evidence'
+
+  - name: rejects a malformed Captured evidence none line
+    expect: fail
+    error: "provide '## 🖼️ Captured evidence' content"
+    body:
+      evidence: ''
+      references: |-
+        ## 🔗 References
+
+        Closes #123
+        Captured evidence: none ()
+
+  - name: accepts rendered evidence links
+    body:
+      evidence: |-
+        ## 🖼️ Captured evidence
+
+        [Rendered preview](artefacts/preview.pdf)
+
+  - name: rejects unchecked Testing tick boxes
+    expect: fail
+    error: 'all Testing tick boxes must be ticked'
+    body:
+      testing: '- [ ] Lint checks passed'
+
+  - name: rejects non-checkbox Testing items
+    expect: fail
+    error: 'Testing items must be tick boxes'
+    body:
+      testing: '- Lint checks passed'
+
+  - name: rejects an empty Testing section
+    expect: fail
+    error: 'Testing must contain at least one tick box item'
+    body:
+      testing: ''
+
+  - name: rejects an empty Summary
+    expect: fail
+    error: 'Summary must not be empty'
+    body:
+      summary: ''
+
+  - name: rejects an overlong Summary
+    expect: fail
+    error: 'Summary must be 600 characters or fewer'
+    body:
+      summary: |-
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+        This summary sentence is intentionally long to exceed the configured character budget.
+
+  - name: rejects Summaries with more than three bullets
+    expect: fail
+    error: 'Summary must contain at most three bullets'
+    body:
+      summary: |-
+        - One change
+        - Two changes
+        - Three changes
+        - Four changes
+
+  - name: rejects missing Task lines
+    expect: fail
+    error: "exactly one 'Task: TNNN'"
+    body:
+      tracking: |-
+        Requirements: FR-1
+
+  - name: rejects duplicate Task lines
+    expect: fail
+    error: "exactly one 'Task: TNNN'"
+    body:
+      tracking: |-
+        Task: T001
+        Task: T002
+        Requirements: FR-1
+
+  - name: rejects malformed Task values
+    expect: fail
+    error: 'Task line must be TNNN or none'
+    body:
+      tracking: |-
+        Task: later
+        Requirements: FR-1
+
+  - name: rejects missing Requirements lines
+    expect: fail
+    error: "exactly one 'Requirements"
+    body:
+      tracking: |-
+        Task: T001
+
+  - name: rejects malformed Requirements values
+    expect: fail
+    error: 'Requirements line must list'
+    body:
+      tracking: |-
+        Task: T001
+        Requirements: unknown
+
+  - name: rejects pull requests opened ready for review
+    expect: fail
+    error: 'pull requests must be opened as drafts'
+    is-draft: 'false'
+
+  - name: accepts ready-for-review updates
+    is-draft: 'false'
+    action: 'ready_for_review'
+
+  - name: ignores commented-out required content
+    expect: fail
+    error: "missing heading '## 📝 Summary'"
+    template: 'comments-only.md'
+
+  - name: exempts Dependabot pull requests
+    title: 'Bump dependency'
+    author: 'dependabot[bot]'
+    is-draft: 'false'
+    stdout: 'Dependabot pull request exempt'
