@@ -24,6 +24,7 @@ Requirements: FR-NNN
 ## 🔗 References
 
 <!-- Add the primary ticket reference and any related tickets, pull requests, discussions or documentation links, for example:
+Closes #123
 Closes geo-gaussian/sdd-template#51
 Refs owner/repo#12
 -->
