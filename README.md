@@ -8,7 +8,7 @@ Organisation defaults, shared policy and community health files for the
 - `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md` — default
   issue and pull request templates for repositories that do not define their
   own.
-- `.github/actions/pull-request-description/` — shared composite action that
+- `actions/pull-request-description/` — shared composite action that
   validates pull request titles, sections and ticket references.
 - `CONTRIBUTING.md` and `SECURITY.md` — default community health guidance.
 - `MODULES.md` — shared conventions for capability modules.

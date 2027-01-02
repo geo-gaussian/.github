@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 import { readFixture, renderFixture } from './fixtures.mjs';
 
 const moduleRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const scriptPath = path.join(moduleRoot, '.github/actions/pull-request-description/pull-request-description.sh');
+const scriptPath = path.join(moduleRoot, 'actions/pull-request-description/pull-request-description.sh');
 
 interface BodyValues {
 	summary?: string;
