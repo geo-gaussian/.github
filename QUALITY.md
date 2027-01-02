@@ -47,11 +47,11 @@ reviewable reason.
 ## 🧾 Pull Request Quality Gate
 
 Every pull request uses the shared
-`geo-gaussian/.github/actions/pull-request-description@v1.0.0` composite
+`geo-gaussian/.github/actions/pull-request-description@v1.0.1` composite
 action after checkout so `project.yaml` is available:
 
 ```yaml
-- uses: geo-gaussian/.github/actions/pull-request-description@v1.0.0
+- uses: geo-gaussian/.github/actions/pull-request-description@v1.0.1
   with:
     title: ${{ github.event.pull_request.title }}
     body: ${{ github.event.pull_request.body }}
